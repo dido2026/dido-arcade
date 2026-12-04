@@ -1,7 +1,7 @@
 {
-  "versionCode": 12,
-  "versionName": "2.1",
-  "url": "https://cdn.jsdelivr.net/gh/dido2026/dido-arcade@main/apk/dido-arcade-v2.1.apk",
-  "notes": "检查更新按钮移到标题右侧，检查结果直接显示在按钮上，不再浮层遮挡。",
+  "versionCode": 13,
+  "versionName": "2.2",
+  "url": "https://cdn.jsdelivr.net/gh/dido2026/dido-arcade@main/apk/dido-arcade-v2.2.apk",
+  "notes": "更新检查改为多源对比取最高版本，避免 CDN 缓存滞后漏掉新版。",
   "publishedAt": "2026-12-04"
 }

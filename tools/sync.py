@@ -169,11 +169,15 @@ def main():
             print("release", rel.json()["html_url"])
             if a.apk:
                 fn = os.path.basename(a.apk)
-                up = sess.post(
-                    f"https://uploads.github.com/repos/{OWNER}/{REPO}/releases/{rid}/assets",
-                    headers={**h, "Content-Type": "application/vnd.android.package-archive"},
-                    params={"name": fn}, data=open(a.apk, "rb").read(), timeout=180)
-                print("资产上传", up.status_code, up.text[:120])
+                # uploads.github.com 这条链路时常 502，失败不影响仓库里的 apk/ 和清单
+                try:
+                    up = sess.post(
+                        f"https://uploads.github.com/repos/{OWNER}/{REPO}/releases/{rid}/assets",
+                        headers={**h, "Content-Type": "application/vnd.android.package-archive"},
+                        params={"name": fn}, data=open(a.apk, "rb").read(), timeout=180)
+                    print("资产上传", up.status_code)
+                except Exception as e:
+                    print("资产上传失败（不影响 App 更新，仓库 apk/ 里已有）:", type(e).__name__)
 
     print("\n下载直链：", vj["url"])
     print("CDN 清单：", f"{CDN}/version.json")
