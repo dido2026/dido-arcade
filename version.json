@@ -1,7 +1,7 @@
 {
   "versionCode": 14,
   "versionName": "2.3",
-  "url": "https://cdn.jsdelivr.net/gh/dido2026/dido-arcade@main/apk/dido-arcade-v2.3.apk",
+  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v2.3.apk",
   "notes": "检查更新改用 gh-proxy 主源 + 双 CDN 兜底，解决 CDN 缓存滞后导致收不到新版。",
   "publishedAt": "2026-12-04"
 }
