@@ -26,6 +26,9 @@ CA = "/etc/ssl/certs/ca-certificates.crt"   # 这条链路用系统 CA，certifi
 OWNER, REPO = "dido2026", "dido-arcade"
 API = "https://api.github.com"
 CDN = f"https://cdn.jsdelivr.net/gh/{OWNER}/{REPO}@main"
+# jsDelivr 对 @main 的解析有小时级延迟，新版清单和 APK 会读到旧内容，
+# 所以下载地址一律用 gh-proxy 转发的 raw（实时、无缓存）。
+RAW = f"https://gh-proxy.com/https://raw.githubusercontent.com/{OWNER}/{REPO}/main"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {".git", "__pycache__"}
 SKIP_FILES = {".DS_Store", "*.keystore", "*.jks"}
@@ -79,7 +82,7 @@ def main():
 
     sess, h = s()
 
-    # 版本清单：url 指向仓库里的 APK，走 jsDelivr 便于国内访问
+    # 版本清单：url 指向仓库里的 APK，走 gh-proxy 保证拿到刚发布的文件
     vj_path = os.path.join(ROOT, "version.json")
     vj = json.load(open(vj_path, encoding="utf-8"))
     if a.code:
@@ -87,7 +90,7 @@ def main():
     if a.name:
         vj["versionName"] = a.name
     if a.apk:
-        vj["url"] = f"{CDN}/{a.apk}"
+        vj["url"] = f"{RAW}/{a.apk}"
     if a.notes:
         vj["notes"] = a.notes
     vj["publishedAt"] = datetime.date.today().isoformat()
@@ -178,6 +181,14 @@ def main():
                     print("资产上传", up.status_code)
                 except Exception as e:
                     print("资产上传失败（不影响 App 更新，仓库 apk/ 里已有）:", type(e).__name__)
+
+    for p in ([a.apk] if a.apk else []) + ["version.json"]:
+        u = f"https://purge.jsdelivr.net/gh/{OWNER}/{REPO}@main/{p}"
+        try:
+            rr = sess.get(u, headers={"User-Agent": "dido-arcade-sync"}, timeout=40)
+            print("purge", p, rr.status_code)
+        except Exception:
+            print("purge 跳过", p)
 
     print("\n下载直链：", vj["url"])
     print("CDN 清单：", f"{CDN}/version.json")
