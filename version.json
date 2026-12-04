@@ -1,7 +1,7 @@
 {
-  "versionCode": 11,
-  "versionName": "2.0",
-  "url": "https://cdn.jsdelivr.net/gh/dido2026/dido-arcade@main/apk/dido-arcade-v2.0.apk",
-  "notes": "新增「检查更新」：大厅底部可手动检查，打开 App 时也会静静看一眼有没有新版。糖果方块已在内。",
+  "versionCode": 12,
+  "versionName": "2.1",
+  "url": "https://cdn.jsdelivr.net/gh/dido2026/dido-arcade@main/apk/dido-arcade-v2.1.apk",
+  "notes": "检查更新按钮移到标题右侧，检查结果直接显示在按钮上，不再浮层遮挡。",
   "publishedAt": "2026-12-04"
 }
