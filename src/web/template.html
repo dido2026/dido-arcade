@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6EC">
+<title>地豆条游戏屋</title>
+<style>
+  @font-face{
+    font-family:'KuaiLe';
+    src:url(data:font/woff2;base64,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) format('woff2');
+    font-weight:400;font-style:normal;font-display:swap;
+  }
+
+  :root{
+    --ink:#3E2A22;
+    --paper:#FFF6EC;
+    --radius:26px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100dvh;
+    background:
+      radial-gradient(64% 30% at 14% -4%, #FFE1B6 0%, rgba(255,225,182,0) 68%),
+      radial-gradient(58% 26% at 88% 0%, #FFC6D8 0%, rgba(255,198,216,0) 70%),
+      radial-gradient(70% 22% at 50% -10%, #E6DCFF 0%, rgba(230,220,255,0) 74%),
+      var(--paper);
+    background-repeat:no-repeat;
+    background-size:100% 460px,100% 420px,100% 380px,100% 100%;
+  }
+  .app{max-width:520px;margin:0 auto;padding-bottom:calc(21px + env(safe-area-inset-bottom))}
+
+  header{padding:calc(16px + env(safe-area-inset-top)) 18px 4px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .mark{
+    width:38px;height:38px;border-radius:13px;flex:none;
+    background:linear-gradient(160deg,#FFFFFF,#FFE9D8);
+    box-shadow:0 6px 14px -7px rgba(180,90,50,.65), inset 0 1px 0 #fff, inset 0 -2px 0 rgba(190,120,80,.18);
+    display:grid;place-items:center;
+  }
+  .brand h1{
+    margin:0;font-size:17px;font-weight:400;letter-spacing:.4px;
+    font-family:"KuaiLe",system-ui,sans-serif;color:#513024;
+  }
+  .brand p{margin:1px 0 0;font-size:10.5px;color:#A28C80;letter-spacing:.3px}
+  .count{
+    margin-left:auto;font-size:11.5px;font-weight:700;
+    padding:5px 10px;border-radius:999px;
+    background:linear-gradient(160deg,#FFFFFF,#FFEFE2);
+    color:#B4623F;
+    box-shadow:0 4px 10px -6px rgba(180,90,50,.6), inset 0 0 0 1px rgba(255,255,255,.9);
+  }
+  .hero-copy{margin-top:20px}
+  .hero-copy h2{
+    margin:0;font-family:"KuaiLe",system-ui,sans-serif;font-weight:400;
+    font-size:clamp(30px,8.2vw,40px);line-height:1.1;letter-spacing:.5px;
+    color:#4A2B20;text-shadow:0 2px 0 rgba(255,255,255,.7);
+  }
+  .hero-copy .sub{margin:8px 0 0;font-size:12px;color:#9A8377;letter-spacing:.3px}
+
+  .bulbs{
+    height:8px;margin-top:14px;border-radius:99px;
+    background-image:radial-gradient(circle at center, rgba(255,132,105,.9) 2.1px, rgba(255,132,105,0) 2.4px);
+    background-size:13px 8px;background-repeat:repeat-x;
+    animation:chase 2.6s linear infinite;opacity:.85;
+  }
+  @keyframes chase{to{background-position:13px 0}}
+
+  main{padding:16px 16px 0}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px 12px;
+  }
+  @media (min-width:480px){
+    .grid{gap:22px 16px}
+  }
+
+  .game{
+    display:flex;flex-direction:column;align-items:center;
+    border:0;padding:0;background:none;
+    font-family:inherit;cursor:pointer;
+    animation:pop .46s cubic-bezier(.2,.9,.3,1.2) both;
+    animation-delay:calc(var(--i) * 42ms);
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
+
+  .tile{
+    position:relative;width:100%;aspect-ratio:1/1;
+    border-radius:var(--radius);
+    background-image:
+      radial-gradient(120% 90% at 18% 0%, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 55%),
+      linear-gradient(155deg, var(--t1) 0%, var(--t2) 100%);
+    box-shadow:
+      0 12px 22px -12px var(--shadow),
+      0 2px 0 rgba(255,255,255,.55) inset,
+      0 -3px 0 rgba(0,0,0,.10) inset;
+    display:grid;place-items:center;
+    overflow:hidden;
+    transition:transform .2s cubic-bezier(.2,.9,.3,1.3), box-shadow .2s ease;
+  }
+  .tile::after{
+    content:"";position:absolute;left:8%;right:8%;top:4px;height:34%;
+    border-radius:50%;
+    background:linear-gradient(to bottom, rgba(255,255,255,.5), rgba(255,255,255,0));
+    pointer-events:none;
+  }
+  .tile svg{
+    position:relative;z-index:1;
+    width:66%;height:auto;display:block;
+    filter:drop-shadow(0 3px 4px rgba(60,20,10,.22));
+    animation:float 5s ease-in-out infinite;
+    animation-delay:calc(var(--i) * -0.7s);
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+  .game:active .tile{transform:scale(.93)}
+  @media (hover:hover){
+    .game:hover .tile{transform:translateY(-3px) scale(1.03)}
+    .game:hover .tile svg{animation-play-state:paused}
+  }
+
+  .gname{
+    margin-top:9px;font-family:"KuaiLe",system-ui,sans-serif;
+    font-size:clamp(11.5px,3.3vw,13.5px);line-height:1.2;color:#4A2E24;letter-spacing:.3px;
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  .soon .tile{
+    background:linear-gradient(160deg, rgba(255,244,233,.95), rgba(255,255,255,.75));
+    box-shadow:0 10px 18px -16px rgba(120,80,60,.5);
+    border:2px dashed rgba(178,146,128,.42);
+  }
+  .soon .tile::after{display:none}
+  .soon .q{
+    font-family:"KuaiLe",system-ui,sans-serif;font-size:34px;
+    color:rgba(170,138,120,.55);position:relative;z-index:1;
+  }
+  .soon .tile::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.85) 50%, transparent 62%);
+    transform:translateX(-120%);
+    animation:sheen 4.6s ease-in-out infinite;
+    animation-delay:calc(var(--i) * .5s);
+  }
+  @keyframes sheen{0%,72%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
+  .soon .gname{color:#B3A197;font-size:12px}
+
+  .foot{margin:20px 0 0;text-align:center;font-size:11px;color:#BCAEA5;letter-spacing:.4px}
+
+  /* ===== 检查更新：并进页脚一行，不额外占高度 ===== */
+  .foot{
+    position:relative;
+    margin:14px 0 0;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    font-size:11px;color:#BCAEA5;letter-spacing:.4px;
+  }
+  .foot .dot{width:3px;height:3px;border-radius:50%;background:#D9CCC0;flex:none}
+  .upd-btn{
+    appearance:none;-webkit-appearance:none;border:0;background:transparent;
+    font:inherit;font-size:11px;letter-spacing:.4px;color:#A88D7B;
+    position:relative;
+    padding:6px 4px;margin:-6px 0;
+    display:inline-flex;align-items:center;gap:5px;
+    text-decoration:underline;text-underline-offset:3px;
+    text-decoration-color:rgba(168,141,123,.38);text-decoration-thickness:1px;
+    transition:color .18s,text-decoration-color .18s;
+  }
+  .upd-btn::before{content:"";position:absolute;inset:-9px -8px}  /* 撑大触控热区 */
+  .upd-btn:active{color:#7A4030;text-decoration-color:rgba(122,64,48,.5)}
+  .upd-btn[disabled]{opacity:.55}
+  .upd-btn .ver{color:#C6B6AA;font-size:10px;letter-spacing:.2px;text-decoration:none}
+  .upd-msg{
+    position:absolute;left:0;right:0;top:100%;margin-top:3px;
+    text-align:center;font-size:11px;color:#9A8377;letter-spacing:.3px;
+    opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  .upd-msg.on{opacity:1}
+  .upd-msg.bad{color:#B4746A}
+
+  .dlg{
+    position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
+    padding:26px;background:rgba(63,44,34,.3);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s;
+  }
+  .dlg.on{opacity:1;visibility:visible}
+  .dlg-card{
+    width:100%;max-width:302px;background:#FFFBF4;border-radius:22px;
+    padding:22px 20px 14px;box-shadow:0 18px 48px rgba(90,46,34,.22);
+    transform:translateY(10px) scale(.975);transition:transform .24s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .dlg.on .dlg-card{transform:none}
+  .dlg-card h3{
+    margin:0;font-family:"KuaiLe",system-ui,sans-serif;
+    font-size:19px;font-weight:400;color:#5A2E22;letter-spacing:.5px;
+  }
+  .dlg-sub{margin:8px 0 0;font-size:12.5px;color:#8A6F5A;line-height:1.6}
+  .dlg-note{
+    margin:10px 0 0;font-size:11.5px;color:#A08B7C;line-height:1.65;
+    background:#FBF1E4;border-radius:12px;padding:9px 11px;
+  }
+  .dlg-note:empty{display:none}
+  .dlg-act{display:flex;gap:10px;margin-top:16px}
+  .dlg-act button{
+    flex:1;height:42px;border:0;border-radius:14px;font:inherit;font-size:14px;
+    letter-spacing:.5px;transition:transform .12s,opacity .12s;
+  }
+  .dlg-act button:active{transform:scale(.965);opacity:.92}
+  #dlgLater{background:#F4E9DC;color:#8A6F5A}
+  #dlgGo{background:#8B5A3C;color:#FFF8F0;box-shadow:0 6px 16px rgba(139,90,60,.28)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M4 11.2 12 4.6l8 6.6" stroke="#7A4030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="6.4" y="11" width="11.2" height="8.4" rx="2.6" fill="#FFC9A8" stroke="#7A4030" stroke-width="1.7"/>
+          <circle cx="12" cy="15.2" r="1.8" fill="#7A4030"/>
+        </svg>
+      </div>
+      <div>
+        <h1>地豆条游戏屋</h1>
+        <p>随手一局 · 不用登录</p>
+      </div>
+      <span class="count" id="count">0 款</span>
+    </div>
+
+    <div class="hero-copy">
+      <h2>今天，玩点什么？</h2>
+      <p class="sub">挑一个，点开就玩</p>
+    </div>
+    <div class="bulbs"></div>
+  </header>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="foot">
+      <span>先玩着，新游戏会陆续上屋</span>
+      <span class="dot" aria-hidden="true"></span>
+      <button class="upd-btn" id="updBtn" type="button">检查更新<span class="ver" id="verTag"></span></button>
+      <span class="upd-msg" id="updMsg" role="status"></span>
+    </div>
+  </main>
+</div>
+
+<div class="dlg" id="dlg" aria-hidden="true">
+  <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h3 id="dlgTitle">有新版本</h3>
+    <p class="dlg-sub" id="dlgSub"></p>
+    <p class="dlg-note" id="dlgNote"></p>
+    <div class="dlg-act">
+      <button type="button" id="dlgLater">以后再说</button>
+      <button type="button" id="dlgGo">去下载</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 游戏清单：加游戏只在这里加一条，数量与空位自动算
+   t1/t2 渐变两端，mark 插画深色，shadow 投影色 */
+const GAMES = [
+  {
+    id: "g24", name: "速算24点",
+    t1: "#5FD9A8", t2: "#17A273", mark: "#0C6B4C", shadow: "rgba(23,162,115,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <g fill="#fff" fill-opacity=".95">
+          <rect x="7" y="7" width="39" height="39" rx="11"/>
+          <rect x="54" y="7" width="39" height="39" rx="11"/>
+          <rect x="7" y="54" width="39" height="39" rx="11"/>
+          <rect x="54" y="54" width="39" height="39" rx="11"/>
+        </g>
+        <g font-size="20" font-weight="700" text-anchor="middle" fill="var(--mark)">
+          <text x="26.5" y="34">3</text><text x="73.5" y="34">8</text>
+          <text x="26.5" y="81">4</text><text x="73.5" y="81">6</text>
+        </g>
+      </svg>`
+  },
+  {
+    id: "coffee2048", name: "玩转咖啡·2048", label: "玩转咖啡2048",
+    t1: "#F2C68F", t2: "#AE6A36", mark: "#7E4A22", shadow: "rgba(174,106,54,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <g fill="#fff">
+          <rect x="7.5" y="7.5" width="19" height="19" rx="5" opacity="0.22"/>
+          <rect x="29.5" y="7.5" width="19" height="19" rx="5" opacity="0.26"/>
+          <rect x="51.5" y="7.5" width="19" height="19" rx="5" opacity="0.2"/>
+          <rect x="73.5" y="7.5" width="19" height="19" rx="5" opacity="0.24"/>
+          <rect x="7.5" y="29.5" width="19" height="19" rx="5" opacity="0.24"/>
+          <rect x="29.5" y="29.5" width="19" height="19" rx="5" opacity="0.2"/>
+          <rect x="51.5" y="29.5" width="19" height="19" rx="5" opacity="0.28"/>
+          <rect x="73.5" y="29.5" width="19" height="19" rx="5" opacity="0.2"/>
+          <rect x="7.5" y="51.5" width="19" height="19" rx="5" opacity="0.2"/>
+          <rect x="29.5" y="51.5" width="19" height="19" rx="5" opacity="0.24"/>
+          <rect x="51.5" y="51.5" width="19" height="19" rx="5" opacity="0.22"/>
+          <rect x="73.5" y="51.5" width="19" height="19" rx="5" opacity="0.26"/>
+          <rect x="7.5" y="73.5" width="19" height="19" rx="5" opacity="0.26"/>
+          <rect x="29.5" y="73.5" width="19" height="19" rx="5" opacity="0.2"/>
+          <rect x="51.5" y="73.5" width="19" height="19" rx="5" opacity="0.24"/>
+          <rect x="73.5" y="73.5" width="19" height="19" rx="5" opacity="0.2"/>
+        </g>
+        <g fill="var(--mark)">
+          <rect x="29.5" y="7.5" width="19" height="19" rx="5" opacity=".94"/>
+          <rect x="7.5" y="29.5" width="19" height="19" rx="5" opacity=".94"/>
+          <rect x="51.5" y="51.5" width="19" height="19" rx="5" opacity=".94"/>
+          <rect x="29.5" y="73.5" width="19" height="19" rx="5" opacity=".94"/>
+        </g>
+        <g transform="rotate(-22 39.0 17.0)"><ellipse cx="39.0" cy="17.0" rx="3.6" ry="5.0" fill="#fff"/><path d="M39.0 13.0q1.6 4.0 0 8.0" stroke="var(--mark)" stroke-opacity=".55" stroke-width="1" fill="none"/></g>
+        <g transform="rotate(-30 13.6 40.0)"><ellipse cx="13.6" cy="40.0" rx="3.1" ry="4.3" fill="#fff"/><path d="M13.6 36.6q1.6 3.4 0 6.9" stroke="var(--mark)" stroke-opacity=".55" stroke-width="1" fill="none"/></g>
+        <g transform="rotate(28 20.4 38.0)"><ellipse cx="20.4" cy="38.0" rx="3.1" ry="4.3" fill="#fff"/><path d="M20.4 34.6q1.6 3.4 0 6.9" stroke="var(--mark)" stroke-opacity=".55" stroke-width="1" fill="none"/></g>
+        <g transform="rotate(-22 61.0 61.0)"><ellipse cx="61.0" cy="61.0" rx="3.6" ry="5.0" fill="#fff"/><path d="M61.0 57.0q1.6 4.0 0 8.0" stroke="var(--mark)" stroke-opacity=".55" stroke-width="1" fill="none"/></g>
+        <g transform="rotate(-30 35.6 84.0)"><ellipse cx="35.6" cy="84.0" rx="3.1" ry="4.3" fill="#fff"/><path d="M35.6 80.6q1.6 3.4 0 6.9" stroke="var(--mark)" stroke-opacity=".55" stroke-width="1" fill="none"/></g>
+        <g transform="rotate(28 42.4 82.0)"><ellipse cx="42.4" cy="82.0" rx="3.1" ry="4.3" fill="#fff"/><path d="M42.4 78.6q1.6 3.4 0 6.9" stroke="var(--mark)" stroke-opacity=".55" stroke-width="1" fill="none"/></g>
+      </svg>`
+  },
+  {
+    id: "sudoku", name: "挑战数独",
+    t1: "#9BB4FA", t2: "#4A6BD8", mark: "#29429E", shadow: "rgba(74,107,216,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="92" rx="12" fill="#fff" fill-opacity=".96"/>
+        <rect x="34.7" y="34.7" width="30.6" height="30.6" fill="var(--mark)" fill-opacity=".09"/>
+        <g stroke="var(--mark)" stroke-opacity=".22" stroke-width="1">
+          <path d="M14.2 4v92M24.4 4v92M34.7 4v92M44.9 4v92M55.1 4v92M65.3 4v92M75.6 4v92M85.8 4v92"/>
+          <path d="M4 14.2h92M4 24.4h92M4 34.7h92M4 44.9h92M4 55.1h92M4 65.3h92M4 75.6h92M4 85.8h92"/>
+        </g>
+        <g stroke="var(--mark)" stroke-opacity=".45" stroke-width="2.2">
+          <path d="M34.7 4v92M65.3 4v92M4 34.7h92M4 65.3h92"/>
+        </g>
+        <g font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--mark)" fill-opacity=".85">
+          <text x="24.3" y="28">5</text>
+          <text x="44.9" y="40">3</text>
+          <text x="75.7" y="71">9</text>
+        </g>
+      </svg>`
+  },
+  {
+    id: "numhuarong", name: "数字华容道",
+    t1: "#FFCE86", t2: "#EF7A18", mark: "#8F4A05", shadow: "rgba(239,122,24,.58)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="jel" x1=".18" y1="0" x2=".82" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".97"/>
+            <stop offset=".48" stop-color="#fff" stop-opacity=".8"/>
+            <stop offset="1" stop-color="#fff" stop-opacity=".56"/>
+          </linearGradient>
+        </defs>
+        <g>
+          <g>
+            <rect x="6" y="6" width="26" height="26" rx="9" fill="url(#jel)" stroke="#fff" stroke-opacity=".82" stroke-width="1.4"/>
+            <rect x="9.6" y="8.4" width="18.8" height="9.2" rx="4.6" fill="#fff" opacity=".34"/>
+            <text x="19" y="24.4" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">1</text>
+          </g>
+          <g>
+            <rect x="37" y="6" width="26" height="26" rx="9" fill="url(#jel)" stroke="#fff" stroke-opacity=".82" stroke-width="1.4"/>
+            <rect x="40.6" y="8.4" width="18.8" height="9.2" rx="4.6" fill="#fff" opacity=".34"/>
+            <text x="50" y="24.4" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">2</text>
+          </g>
+          <g>
+            <rect x="68" y="6" width="26" height="26" rx="9" fill="url(#jel)" stroke="#fff" stroke-opacity=".82" stroke-width="1.4"/>
+            <rect x="71.6" y="8.4" width="18.8" height="9.2" rx="4.6" fill="#fff" opacity=".34"/>
+            <text x="81" y="24.4" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">3</text>
+          </g>
+          <g>
+            <rect x="6" y="37" width="26" height="26" rx="9" fill="url(#jel)" stroke="#fff" stroke-opacity=".82" stroke-width="1.4"/>
+            <rect x="9.6" y="39.4" width="18.8" height="9.2" rx="4.6" fill="#fff" opacity=".34"/>
+            <text x="19" y="55.4" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">4</text>
+          </g>
+          <g>
+            <rect x="37" y="37" width="26" height="26" rx="9" fill="url(#jel)" stroke="#fff" stroke-opacity=".82" stroke-width="1.4"/>
+            <rect x="40.6" y="39.4" width="18.8" height="9.2" rx="4.6" fill="#fff" opacity=".34"/>
+            <text x="50" y="55.4" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">5</text>
+          </g>
+          <g>
+            <rect x="68" y="37" width="26" height="26" rx="9" fill="url(#jel)" stroke="#fff" stroke-opacity=".82" stroke-width="1.4"/>
+            <rect x="71.6" y="39.4" width="18.8" height="9.2" rx="4.6" fill="#fff" opacity=".34"/>
+            <text x="81" y="55.4" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">6</text>
+          </g>
+          <g>
+            <rect x="6" y="68" width="26" height="26" rx="9" fill="url(#jel)" stroke="#fff" stroke-opacity=".82" stroke-width="1.4"/>
+            <rect x="9.6" y="70.4" width="18.8" height="9.2" rx="4.6" fill="#fff" opacity=".34"/>
+            <text x="19" y="86.4" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">7</text>
+          </g>
+          <g>
+            <rect x="37" y="68" width="26" height="26" rx="9" fill="url(#jel)" stroke="#fff" stroke-opacity=".82" stroke-width="1.4"/>
+            <rect x="40.6" y="70.4" width="18.8" height="9.2" rx="4.6" fill="#fff" opacity=".34"/>
+            <text x="50" y="86.4" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">8</text>
+          </g>
+        </g>
+        <rect x="69.2" y="69.2" width="23.6" height="23.6" rx="8" fill="none"
+              stroke="#fff" stroke-opacity=".46" stroke-width="1.8" stroke-dasharray="3.8 3.8"/>
+      </svg>`
+  },
+  {
+    id: "sanguo", name: "三国华容道",
+    t1: "#FF9583", t2: "#C43C36", mark: "#8F2621", shadow: "rgba(196,60,54,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <g fill="#fff" fill-opacity=".95">
+          <rect x="8"  y="6"  width="56" height="56" rx="13"/>
+          <rect x="70" y="6"  width="22" height="56" rx="9"/>
+          <rect x="8"  y="68" width="56" height="22" rx="9"/>
+          <rect x="70" y="68" width="22" height="22" rx="9"/>
+        </g>
+        <text x="36" y="45" font-size="27" font-weight="700" text-anchor="middle" fill="var(--mark)">曹</text>
+      </svg>`
+  },
+  {
+    id: "minesweeper", name: "扫雷",
+    t1: "#BCA6FB", t2: "#6C46D0", mark: "#46279B", shadow: "rgba(108,70,208,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <g fill="#fff">
+          <rect x="4"  y="4"  width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="27" y="4"  width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="50" y="4"  width="20" height="20" rx="6" opacity=".95"/>
+          <rect x="73" y="4"  width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="4"  y="27" width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="27" y="27" width="20" height="20" rx="6" opacity=".95"/>
+          <rect x="50" y="27" width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="73" y="27" width="20" height="20" rx="6" opacity=".95"/>
+          <rect x="4"  y="50" width="20" height="20" rx="6" opacity=".95"/>
+          <rect x="27" y="50" width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="50" y="50" width="20" height="20" rx="6" opacity=".95"/>
+          <rect x="73" y="50" width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="4"  y="73" width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="27" y="73" width="20" height="20" rx="6" opacity=".95"/>
+          <rect x="50" y="73" width="20" height="20" rx="6" opacity=".38"/>
+          <rect x="73" y="73" width="20" height="20" rx="6" opacity=".38"/>
+        </g>
+        <g font-size="13" font-weight="700" text-anchor="middle" fill="var(--mark)">
+          <text x="37" y="42">1</text>
+          <text x="83" y="42">2</text>
+          <text x="37" y="88">3</text>
+        </g>
+        <path d="M55.5 9.5v8" stroke="var(--mark)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M55.5 9.2l7 3.2-7 3.2z" fill="var(--mark)"/>
+        <circle cx="60" cy="60" r="4.2" fill="var(--mark)" fill-opacity=".85"/>
+        <path d="M60 53.6v2.2M60 64.2v2.2M53.6 60h2.2M64.2 60h2.2" stroke="var(--mark)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`
+  },
+  {
+    id: "schulte", name: "舒尔特方格", fit: 1,
+    t1: "#6FE3D2", t2: "#0E9AA7", mark: "#08666E", shadow: "rgba(14,154,167,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <rect x="5" y="5" width="90" height="90" rx="14" fill="#fff" fill-opacity=".96"/>
+        <g stroke="var(--mark)" stroke-opacity=".2" stroke-width="1.2">
+          <path d="M27.5 5v90M50 5v90M72.5 5v90"/>
+          <path d="M5 27.5h90M5 50h90M5 72.5h90"/>
+        </g>
+        <g font-size="12" font-weight="700" text-anchor="middle" fill="var(--mark)" fill-opacity=".82">
+          <text x="16" y="22">1</text>
+          <text x="61" y="45">7</text>
+          <text x="84" y="22">21</text>
+          <text x="16" y="86">9</text>
+        </g>
+        <rect x="51" y="53" width="27" height="27" rx="7" fill="var(--mark)" fill-opacity=".92"/>
+        <text x="64.5" y="72" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">14</text>
+      </svg>`
+  },
+  {
+    id: "bricks", name: "霓虹打砖块", fit: 1,
+    t1: "#FF9AD5", t2: "#C22C86", mark: "#7E1553", shadow: "rgba(194,44,134,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <g fill="#fff">
+          <rect x="7"  y="12" width="24" height="12" rx="3.2" opacity=".96"/>
+          <rect x="38" y="12" width="24" height="12" rx="3.2" opacity=".96"/>
+          <rect x="69" y="12" width="24" height="12" rx="3.2" opacity=".96"/>
+          <rect x="7"  y="29" width="24" height="12" rx="3.2" opacity=".62"/>
+          <rect x="38" y="29" width="24" height="12" rx="3.2" opacity=".62"/>
+          <rect x="69" y="29" width="24" height="12" rx="3.2" opacity=".62"/>
+          <rect x="22" y="46" width="16" height="12" rx="3.2" opacity=".36"/>
+          <rect x="62" y="46" width="16" height="12" rx="3.2" opacity=".36"/>
+        </g>
+        <circle cx="50" cy="65" r="6.5" fill="#fff"/>
+        <rect x="22" y="80" width="56" height="9" rx="4.5" fill="#fff"/>
+      </svg>`
+  },
+  {
+    id: "hanoi", name: "递归游戏·汉诺塔", label: "汉诺塔", fit: 1,
+    t1: "#FFD37A", t2: "#CE8A05", mark: "#7E5205", shadow: "rgba(206,138,5,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <g fill="#fff">
+          <rect x="6"  y="82" width="88" height="9"  rx="4.5"/>
+          <rect x="20" y="30" width="5"  height="50" rx="2.5" opacity=".9"/>
+          <rect x="47.5" y="30" width="5" height="50" rx="2.5" opacity=".9"/>
+          <rect x="75" y="30" width="5"  height="50" rx="2.5" opacity=".9"/>
+          <rect x="8"  y="70" width="34" height="10" rx="5" opacity=".96"/>
+          <rect x="13" y="58" width="24" height="10" rx="5" opacity=".92"/>
+          <rect x="18" y="46" width="14" height="10" rx="5" opacity=".86"/>
+        </g>
+        <path d="M30 25q20-13 40 0" stroke="#fff" stroke-width="2.4" fill="none"
+              stroke-opacity=".55" stroke-dasharray="4 3.5" stroke-linecap="round"/>
+      </svg>`
+  },
+  {
+    id: "candy", name: "糖果方块", fit: 1,
+    t1: "#FFAFD4", t2: "#B463E8", mark: "#7A2E8C", shadow: "rgba(180,99,232,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <g fill="#fff">
+          <rect x="4"  y="4"  width="43" height="43" rx="12" opacity=".97"/>
+          <rect x="53" y="4"  width="43" height="43" rx="12" opacity=".7"/>
+          <rect x="4"  y="53" width="43" height="43" rx="12" opacity=".7"/>
+          <rect x="53" y="53" width="43" height="43" rx="12" opacity=".97"/>
+        </g>
+        <g fill="none" stroke="var(--mark)" stroke-opacity=".12" stroke-width="1.8">
+          <rect x="4"  y="4"  width="43" height="43" rx="12"/>
+          <rect x="53" y="4"  width="43" height="43" rx="12"/>
+          <rect x="4"  y="53" width="43" height="43" rx="12"/>
+          <rect x="53" y="53" width="43" height="43" rx="12"/>
+        </g>
+      </svg>`
+  }
+];
+
+const grid = document.getElementById("grid");
+const countEl = document.getElementById("count");
+
+function cols() {
+  const tpl = getComputedStyle(grid).gridTemplateColumns;
+  return Math.max(1, tpl.split(" ").filter(Boolean).length);
+}
+
+/* 用 DOM 逐节点创建，不用 innerHTML 拼字符串：
+   插画走 SVG 解析器（DOMParser），文字一律 textContent，杜绝注入 */
+function artToNode(str) {
+  // 走 HTML 解析器（SVG 会进正确的命名空间）；插画是页面内的静态常量，不含外部输入
+  const doc = new DOMParser().parseFromString("<div>" + str + "</div>", "text/html");
+  const svg = doc.querySelector("svg");
+  return svg ? document.importNode(svg, true) : null;
+}
+
+function buildCard(g, i, isSoon) {
+  const el = document.createElement(isSoon ? "div" : "button");
+  el.className = isSoon ? "game soon" : "game";
+  if (isSoon) {
+    el.setAttribute("aria-hidden", "true");
+  } else {
+    el.type = "button";
+    el.dataset.id = g.id;
+    el.setAttribute("aria-label", g.name);
+  }
+  el.style.setProperty("--i", i);
+  if (!isSoon) {
+    el.style.setProperty("--t1", g.t1);
+    el.style.setProperty("--t2", g.t2);
+    el.style.setProperty("--mark", g.mark);
+    el.style.setProperty("--shadow", g.shadow);
+  }
+
+  const tile = document.createElement("span");
+  tile.className = "tile";
+  if (isSoon) {
+    const q = document.createElement("span");
+    q.className = "q";
+    q.textContent = "?";
+    tile.appendChild(q);
+  } else {
+    const art = artToNode(g.art);
+    if (art) tile.appendChild(art);
+  }
+
+  const name = document.createElement("span");
+  name.className = "gname";
+  name.textContent = isSoon ? "敬请期待" : (g.label || g.name);
+
+  el.append(tile, name);
+  return el;
+}
+
+function render() {
+  const n = GAMES.length, c = cols();
+  const rest = n % c;
+  let soon = (c - rest) % c;      // 补齐最后一行
+  const rows = Math.ceil(n / c);
+  if (soon === 0) soon = rows >= 3 ? 0 : c;  // 已满 3 行就不再占位，保证一屏放下
+  else if (soon < 2) soon += c;   // 只剩一个空位会变成“孤岛”，再补一行
+
+  const frag = document.createDocumentFragment();
+  GAMES.forEach((g, i) => frag.appendChild(buildCard(g, i, false)));
+  for (let k = 0; k < soon; k++) frag.appendChild(buildCard(null, n + k, true));
+
+  grid.replaceChildren(frag);
+  countEl.textContent = `${n} 款`;
+}
+
+grid.addEventListener("click", (e) => {
+  const el = e.target.closest(".game");
+  if (!el || el.classList.contains("soon")) return;
+  el.animate([{ transform: "scale(1)" }, { transform: "scale(.94)" }, { transform: "scale(1)" }],
+             { duration: 260, easing: "ease-out" });
+});
+
+let rt = null;
+window.addEventListener("resize", () => {
+  clearTimeout(rt);
+  rt = setTimeout(render, 180);
+});
+
+render();
+
+/* ================= 检查更新 =================
+   版本清单放在公开仓库，优先走 jsDelivr（国内多数网络可直接打开），
+   GitHub raw 作为备用。只比对 versionCode，比字符串可靠。 */
+const APP_VER_CODE = __VER_CODE__;
+const APP_VER_NAME = "__VER_NAME__";
+const MANIFEST_URLS = [
+  "https://cdn.jsdelivr.net/gh/dido2026/dido-arcade@main/version.json",
+  "https://raw.githubusercontent.com/dido2026/dido-arcade/main/version.json"
+];
+
+const updBtn = document.getElementById("updBtn");
+const updMsg = document.getElementById("updMsg");
+const verTag = document.getElementById("verTag");
+const dlg = document.getElementById("dlg");
+let updPending = null, msgTimer = null;
+
+if (verTag) verTag.textContent = "v" + APP_VER_NAME;
+
+function say(text, bad, keep) {
+  updMsg.textContent = text;
+  updMsg.classList.toggle("bad", !!bad);
+  updMsg.classList.add("on");
+  clearTimeout(msgTimer);
+  if (!keep) msgTimer = setTimeout(() => updMsg.classList.remove("on"), 2800);
+}
+
+/* 带超时的取 JSON：移动网络下 6 秒还没回就当这条路不通 */
+function jget(url, ms) {
+  return new Promise((ok, no) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms || 6000);
+    fetch(url, { cache: "no-store", signal: ctl.signal })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(j => { clearTimeout(timer); ok(j); })
+      .catch(e => { clearTimeout(timer); no(e); });
+  });
+}
+
+async function fetchManifest() {
+  for (const base of MANIFEST_URLS) {
+    try {
+      const j = await jget(base + "?t=" + Date.now(), 6000);
+      if (j && typeof j.versionCode === "number") return j;
+    } catch (e) { /* 换下一条 */ }
+  }
+  return null;
+}
+
+function seenCode() {
+  try { return +(localStorage.getItem("arcade_seen_ver") || 0); } catch (e) { return 0; }
+}
+function markSeen(c) {
+  try { localStorage.setItem("arcade_seen_ver", String(c)); } catch (e) {}
+}
+
+function showDlg(info) {
+  document.getElementById("dlgSub").textContent =
+    "v" + info.versionName + " 已经放出来了，装上就好，玩过的进度都还在。";
+  document.getElementById("dlgNote").textContent = info.notes || "";
+  dlg.classList.add("on");
+  dlg.setAttribute("aria-hidden", "false");
+}
+function hideDlg() {
+  dlg.classList.remove("on");
+  dlg.setAttribute("aria-hidden", "true");
+}
+
+/* 下载交给系统浏览器：浏览器自己会下 APK 并唤起安装，
+   比在 WebView 里接 DownloadListener 稳。App 内走自定义协议，
+   由壳转发给 Intent.ACTION_VIEW。 */
+function goDownload(url) {
+  if (window.__ARCADE_APP__) {
+    location.href = "dido://download?u=" + encodeURIComponent(url);
+  } else {
+    location.href = url;   // 浏览器里直接当普通链接用
+  }
+}
+
+if (updBtn) {
+  updBtn.addEventListener("click", async () => {
+    if (updBtn.disabled) return;
+    updBtn.disabled = true;
+    say("正在检查…", false, true);
+    const j = await fetchManifest();
+    updBtn.disabled = false;
+    if (!j) { say("网络不太顺，稍后再试一次", true); return; }
+    if (j.versionCode > APP_VER_CODE) {
+      updPending = j;
+      say("发现新版本 v" + j.versionName);
+      setTimeout(() => showDlg(j), 350);
+    } else {
+      say("已是最新版本 v" + APP_VER_NAME);
+    }
+  });
+}
+
+document.getElementById("dlgLater").addEventListener("click", () => {
+  if (updPending) markSeen(updPending.versionCode);
+  hideDlg();
+});
+document.getElementById("dlgGo").addEventListener("click", () => {
+  if (updPending) { markSeen(updPending.versionCode); goDownload(updPending.url); }
+  hideDlg();
+});
+dlg.addEventListener("click", e => { if (e.target === dlg) hideDlg(); });
+
+/* 开机静默查一次：只在真有新版、且这个版本还没提示过时才打扰 */
+setTimeout(async () => {
+  const j = await fetchManifest();
+  if (j && j.versionCode > APP_VER_CODE && j.versionCode !== seenCode()) {
+    updPending = j;
+    showDlg(j);
+  }
+}, 2200);
+</script>
+</body>
+</html>

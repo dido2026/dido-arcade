@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html data-page-node-id="4wFjr4ukC2iviaS9drix1v" lang="zh-CN">
+<head data-page-node-id="TAH5qbBUqf5TlZdqpADfXL">
+<script data-page-node-id="JaLDSnEJIlgnI5dxMnOYqu" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="0YS3IifcU9FU6fYwiSyyib" charset="UTF-8">
+<meta data-page-node-id="j8HdR7zNCREq3ztjLMfKrW" content="width=device-width,initial-scale=1" name="viewport">
+<title data-page-node-id="GlfOpq2HwNttVIoLnJLopi" data-pnid-children="kkFjEvruMKfGvGGkonotZu">糖果方块 · 设计规格表 v1.0</title>
+<style data-page-node-id="8cKgsYUIjSieQHC4hnLOuJ" data-pnid-children="zlTpH8P64inQoYqJCd7NN9">
+:root{
+  --ink:#1B2C43; --ink2:#4A6178; --ink3:#8398AE;
+  --line:#E3EFFA; --panel:#fff;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:var(--sans);color:var(--ink);line-height:1.72;
+  font-size:15px;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 640px at 8% -10%,#E9F7FF,transparent 62%),
+    radial-gradient(900px 620px at 94% 2%,#FDEEFF,transparent 58%),
+    radial-gradient(1000px 700px at 46% 108%,#ECFFF7,transparent 60%),
+    #F7FCFF;
+  background-attachment:fixed;
+}
+/* 顶部进度条 */
+#bar{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,#FF6FA6,#FFA45C,#B98CF7,#3FBDF0);
+  box-shadow:0 0 10px rgba(185,140,247,.5)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:34px 22px 90px}
+
+/* ── 页头 ── */
+.hero{
+  position:relative;overflow:hidden;border-radius:26px;padding:38px 40px 32px;
+  background:linear-gradient(160deg,#fff 0%,#FAFEFF 52%,#FFF7FC 100%);
+  border:1px solid #E6F2FC;
+  box-shadow:0 1px 2px rgba(31,66,105,.05),0 18px 40px -26px rgba(31,66,105,.4),0 40px 80px -60px rgba(120,90,200,.5);
+  margin-bottom:26px;
+}
+.hero::before{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#FFE8F2,#FFC6DA 58%,#FFAFCC);
+  opacity:.55;filter:blur(.4px)}
+.hero::after{content:"";position:absolute;right:74px;bottom:-64px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#EAF8FF,#C6E9FF 60%,#A9D8FF);opacity:.6}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;letter-spacing:.08em;
+  color:#8A6BB8;background:#F6EEFF;border:1px solid #EBDDFC;border-radius:999px;padding:5px 12px}
+.eyebrow b{width:5px;height:5px;border-radius:50%;background:#B98CF7;box-shadow:0 0 0 3px rgba(185,140,247,.18)}
+h1{position:relative;z-index:1;margin:16px 0 6px;font-size:clamp(29px,4.2vw,43px);line-height:1.22;letter-spacing:-.015em;
+  background:linear-gradient(96deg,#FF6FA6 0%,#FFA45C 30%,#B98CF7 64%,#3FBDF0 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:relative;z-index:1;color:var(--ink2);font-size:15px;margin:0 0 22px}
+.sub code{font-family:var(--mono);font-size:13px;background:#F1F8FF;border:1px solid #E0EEFA;
+  border-radius:5px;padding:1px 6px;color:#3A6187}
+.stats{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px}
+.stat{display:flex;flex-direction:column;gap:1px;padding:9px 16px 10px;border-radius:13px;
+  background:rgba(255,255,255,.78);border:1px solid #E7F2FB;
+  box-shadow:0 1px 2px rgba(31,66,105,.04),inset 0 1px 0 #fff}
+.stat b{font-size:16px;letter-spacing:-.01em;color:#26405C}
+.stat span{font-size:11.5px;color:var(--ink3);letter-spacing:.04em}
+
+/* ── 版式 ── */
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);gap:30px;align-items:start}
+
+/* 侧栏目录 */
+.toc{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;
+  padding:18px 14px 16px;border-radius:18px;background:rgba(255,255,255,.8);border:1px solid #E6F1FB;
+  box-shadow:0 1px 2px rgba(31,66,105,.04),0 14px 30px -24px rgba(31,66,105,.4)}
+.toc::-webkit-scrollbar{width:6px}
+.toc::-webkit-scrollbar-thumb{background:#DCEAF7;border-radius:9px}
+.toc-h{font-size:11.5px;font-weight:700;letter-spacing:.16em;color:#9AAFC4;margin:0 0 12px 8px}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.toc li{margin:0 0 2px}
+.toc a{display:block;position:relative;padding:7px 9px 7px 30px;border-radius:9px;
+  font-size:13.5px;color:#4B637D;text-decoration:none;transition:background .16s,color .16s}
+.toc a::before{counter-increment:t;content:counter(t,decimal-leading-zero);position:absolute;left:9px;top:8px;
+  font:600 10.5px/1.6 var(--mono);color:#B7C8D9}
+.toc a:hover{background:#F2F9FF;color:#23405E}
+.toc a.on{background:linear-gradient(90deg,#FFF0F7,#F3F9FF);color:#1B2C43;font-weight:600;
+  box-shadow:inset 2px 0 0 #FF9EC4}
+.toc a.on::before{color:#E88BAF}
+.toc ul{list-style:none;margin:2px 0 4px;padding:0 0 0 0;counter-reset:none}
+.toc ul a{padding:4px 9px 4px 30px;font-size:12.5px;color:#7B91A8}
+.toc ul a::before{counter-increment:none;content:"·";left:17px;top:3px;font-size:12px;color:#C3D3E2}
+.toc ul a.on{background:#F8FBFF;font-weight:500;box-shadow:none;color:#2E4A67}
+
+/* 移动端折叠目录 */
+.toc-fold{display:none;margin-bottom:18px;border-radius:14px;background:rgba(255,255,255,.86);
+  border:1px solid #E6F1FB;box-shadow:0 1px 2px rgba(31,66,105,.04);overflow:hidden}
+.toc-fold summary{list-style:none;cursor:pointer;padding:13px 16px;font-size:14px;font-weight:600;
+  color:#33506E;display:flex;align-items:center;justify-content:space-between}
+.toc-fold summary::-webkit-details-marker{display:none}
+.toc-fold summary::after{content:"▾";color:#9AB0C6;font-size:13px;transition:transform .2s}
+.toc-fold[open] summary::after{transform:rotate(180deg)}
+.toc-fold .toc{padding-top:0;border:0;box-shadow:none;background:transparent;position:static;max-height:none}
+
+/* 章节卡片 */
+main{min-width:0}
+section{
+  position:relative;padding:26px 30px 24px;margin-bottom:20px;border-radius:20px;
+  background:rgba(255,255,255,.88);border:1px solid #E6F1FB;
+  box-shadow:0 1px 2px rgba(31,66,105,.04),0 14px 34px -28px rgba(31,66,105,.5);
+  scroll-margin-top:20px;
+}
+h2{display:flex;align-items:center;gap:11px;margin:0 0 18px;font-size:21px;letter-spacing:-.01em;line-height:1.3}
+h2 .num{
+  flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  font:700 12px/1 var(--mono);color:#fff;letter-spacing:.02em;
+  background:linear-gradient(135deg,var(--a),var(--b));
+  box-shadow:0 6px 12px -6px var(--b),inset 0 1px 0 rgba(255,255,255,.5);
+}
+h3{margin:26px 0 11px;font-size:15.5px;color:#223A54;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 0 3px rgba(160,190,225,.14)}
+h3:first-of-type{margin-top:6px}
+p{margin:0 0 12px;color:#3F586F}
+section > p:last-child,section > .note:last-child{margin-bottom:0}
+
+/* 表格 */
+.tw{overflow-x:auto;margin:0 0 14px;-webkit-overflow-scrolling:touch;border-radius:12px;transition:box-shadow .2s}
+.tw.scrollable{box-shadow:inset -16px 0 14px -14px rgba(52,92,140,.42)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.8px;min-width:440px}
+thead th{
+  text-align:left;font-weight:600;font-size:12.5px;letter-spacing:.02em;color:#506D8B;
+  background:linear-gradient(180deg,#F9FDFF,#EFF8FF);
+  padding:10px 14px;border-top:1px solid #E4F0FB;border-bottom:1px solid #DCEBF9;
+  white-space:nowrap;
+}
+thead th:first-child{border-top-left-radius:11px}
+thead th:last-child{border-top-right-radius:11px}
+tbody td{padding:9px 14px;border-bottom:1px solid #EEF6FC;vertical-align:middle;color:#3C556E}
+tbody tr:nth-child(even){background:#FBFDFF}
+tbody td:first-child{color:#223A54;font-weight:500;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#F6FBFF}
+td code,th code{font-family:var(--mono);font-size:12.5px;background:#F2F8FF;border:1px solid #E3EFFB;
+  border-radius:4px;padding:.5px 5px;color:#3A6187;white-space:nowrap}
+#s3-3 + .tw code{font-size:11.4px;padding:.5px 3px}
+#s3-3 + .tw td:first-child{white-space:normal}
+
+/* 色值 chip */
+.c{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--mono);color:#3E566F;white-space:nowrap}
+.c i{width:15px;height:15px;border-radius:5px;flex:none;
+  box-shadow:inset 0 0 0 1px rgba(27,44,67,.1),0 1px 2px rgba(31,66,105,.16)}
+
+/* 果冻方块 / 果冻球 */
+.blk{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(180deg,var(--l) 0%,var(--m) 46%,var(--d) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -4px 7px rgba(0,0,0,.14),
+    inset 0 0 0 1px rgba(255,255,255,.45),0 4px 9px -4px rgba(35,70,110,.5);
+  color:rgba(12,28,50,.74);font:800 14px/1 var(--sans);
+  text-shadow:0 1px 0 rgba(255,255,255,.75)}
+.bead{width:26px;height:26px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 33% 26%,rgba(255,255,255,.95),transparent 46%),
+    linear-gradient(180deg,var(--l) 0%,var(--m) 50%,var(--d) 100%);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.16),inset 0 1px 1px rgba(255,255,255,.7),
+    0 4px 8px -4px rgba(35,70,110,.5)}
+.row{display:flex;align-items:center;gap:9px}
+
+/* 树状图 */
+pre.tree{margin:4px 0 16px;padding:16px 18px;border-radius:12px;overflow-x:auto;
+  font:13px/1.85 var(--mono);color:#3C5A78;
+  background:linear-gradient(180deg,#FAFDFF,#F4FAFF);border:1px solid #E4F0FB}
+pre.tree b{color:#223A54;font-weight:600}
+
+/* 徽章与提示 */
+.pill{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;padding:2px 9px;border-radius:999px;
+  background:#EFFAF4;color:#2C9871;border:1px solid #D5F0E4;white-space:nowrap}
+.pill.warn{background:#FFF8EA;color:#B98317;border-color:#F7E7C4}
+.note{position:relative;padding:13px 16px 13px 19px;border-radius:12px;font-size:13.5px;color:#3F5A75;
+  background:linear-gradient(180deg,#F8FCFF,#F1F9FF);border:1px solid #E2F0FB;margin:0 0 14px;
+  overflow-wrap:anywhere}
+.note::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;
+  background:linear-gradient(180deg,var(--a,#6ABEF7),var(--b,#3F8FE0))}
+.ok{display:inline-flex;align-items:center;gap:6px;color:#2C9871;font-weight:600;font-size:13px;white-space:nowrap}
+.ok b{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:linear-gradient(180deg,#6ED8AE,#35A97C);color:#fff;font-size:11px;font-weight:700;
+  box-shadow:0 2px 5px -2px rgba(47,168,120,.8),inset 0 1px 0 rgba(255,255,255,.45)}
+
+/* 回到顶部 */
+#top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;z-index:50;
+  display:grid;place-items:center;border:1px solid #E1EEFA;background:rgba(255,255,255,.94);
+  color:#537196;font-size:15px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .25s,transform .25s;box-shadow:0 8px 20px -10px rgba(31,66,105,.55)}
+#top.on{opacity:1;pointer-events:auto;transform:none}
+
+footer{margin-top:30px;text-align:center;font-size:12.5px;color:#9BAFC4}
+
+@media (max-width:1023px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .toc.side{display:none}
+  .toc-fold{display:block}
+  .wrap{padding:22px 16px 80px}
+  .hero{padding:28px 22px 24px;border-radius:20px}
+  section{padding:22px 19px 20px;border-radius:16px}
+  h2{font-size:19px}
+}
+@media (max-width:560px){
+  body{font-size:14.5px}
+  .stats{gap:8px}
+  .stat{padding:7px 12px 8px}
+  .stat b{font-size:14.5px}
+  table{font-size:12.6px;min-width:0}
+  thead th,tbody td{padding:8px 9px}
+  .c{font-size:11px;gap:4px}
+  .c i{width:12px;height:12px;border-radius:4px}
+  .blk{width:30px;height:30px;border-radius:8px;font-size:12px}
+  .bead{width:22px;height:22px}
+}
+@media print{
+  #bar,#top,.toc,.toc-fold,footer{display:none!important}
+  body{background:#fff;font-size:11.5pt}
+  .wrap{max-width:none;padding:0}
+  .hero,section{box-shadow:none;border-color:#DDD}
+  .hero{break-inside:avoid}
+  section{break-inside:auto}
+  tbody tr,pre.tree,.note{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  h1{color:#C0588C;background:none;-webkit-text-fill-color:#C0588C}
+  .shell{display:block}
+  h2,h3{break-after:avoid;page-break-after:avoid}
+  table{font-size:10pt}
+}
+</style>
+</head>
+<body data-page-node-id="70z7Izif2Rzi1KM1Qxo5Nd">
+<div data-page-node-id="nn79QXpYV1VmZrR1vXaWPp" id="bar"></div>
+
+<div data-page-node-id="Ack0GTxZNw8LcHU2XFFeZx" class="wrap">
+
+  <header data-page-node-id="CuiKFKZtfve1DJo7A39OeT" class="hero">
+    <span data-page-node-id="3G3OMVKp5NhfjKh9OguveO" class="eyebrow"><b data-page-node-id="MHfqubJ1IHepNFg0n6Dsy6"></b><!--pnid:dUZOmMJ9KqtOi65FLq52FA-->CANDY BLOCKS · SPEC</span>
+    <h1 data-page-node-id="P1ES21pMJqiy9VY4NV0Ors"><!--pnid:YuPKucx6bboXRErPxcrIQy-->糖果方块 · 设计规格表</h1>
+    <p data-page-node-id="vzGTqDIiVToolDl4aTvzwU" class="sub"><!--pnid:nmKpJAT5jKyKDF0ahK3DuP-->配套交付物 <code data-page-node-id="lMYGPsJr5s8505RMFXtmXb" data-pnid-children="ViuoXxtMqAxWb6g4J5sbgb">糖果方块.html</code><!--pnid:kknR7FOVMs0HKBpV4K3k9d--> —— 单文件、零依赖、双击即可运行。本文档只描述设计，不含游戏代码。</p>
+    <div data-page-node-id="sql8FOYb0MV1OZSnnJBmXc" class="stats">
+      <div data-page-node-id="BToa0uDrb9pLZBaOyFgquw" class="stat"><b data-page-node-id="vgrewrGYYudNe7BDMdMJD3"><!--pnid:MIAxzOItgYoeQSTQdDtn2z-->v1.0</b><span data-page-node-id="ZFVzlh0JossmUH3vmuh4jT"><!--pnid:3c22R3lTEFtGK1YjZrewY2-->定稿版本</span></div>
+      <div data-page-node-id="bxpa105ODHGlNSCrm3U5Bk" class="stat"><b data-page-node-id="vAUVEQPdAK9vA925XFguU0"><!--pnid:kDdRm69vq6v4ZpV0yg6LYn-->53 KB</b><span data-page-node-id="YLCgQM5gVvjfRYOkGoxHwY"><!--pnid:2rQBoPrhuvednLqNoBMmlg-->单文件体积</span></div>
+      <div data-page-node-id="u9V80v1cFqSavSuSsu553I" class="stat"><b data-page-node-id="1uB0D5S3prAOASICoTT9f8"><!--pnid:4rNU0LMIz34B52IxAd0y0j-->9 章</b><span data-page-node-id="or2jU0DdqkiljjIDJSsbMt"><!--pnid:gaZH89tmX1ZnaHqdFgvL5o-->规格条目</span></div>
+      <div data-page-node-id="yHtbE3WmuUMkG9SSGQvBWf" class="stat"><b data-page-node-id="fqZjjoCtkDpyQolYBRALnT"><!--pnid:o1JLYGwRk7fNe86n9FgEco-->0</b><span data-page-node-id="Iq37e7vrTzpP1szVbOekn3"><!--pnid:NUe4UJzMHfoCqQHL0mfFcX-->外部依赖</span></div>
+      <div data-page-node-id="8tyXKFXvJYYlIaQxKDSjA9" class="stat"><b data-page-node-id="D1KNS9TqECurkp3aigSLe6"><!--pnid:VUoByB7zDy30VcbWmsxgpu-->2026-12-01</b><span data-page-node-id="PhUNTL1zauDffWFkzu9eHY"><!--pnid:gTFKoBwNG5wH6gPI2Rym1A-->更新日期</span></div>
+    </div>
+  </header>
+
+  <details data-page-node-id="3PQSRBCESnajkZUn1nWqqA" class="toc-fold">
+    <summary data-page-node-id="bDtgciP48b2tNANKY7uDFa"><!--pnid:LCY5El89yiC6mM9k6W1Xyi-->目录</summary>
+    <div data-page-node-id="KSvNVTCgizAc51EG8CPvHJ" class="fold-body"></div>
+  </details>
+
+  <div data-page-node-id="bKweej4egmE7OT2tIzCgSf" class="shell">
+
+    <nav data-page-node-id="AdPlUvRkZCcIf4VFcfJ3xO" aria-label="章节导航" class="toc side">
+      <div data-page-node-id="88OMrDxcb0MFhnLeA8TuUq" class="toc-h"><!--pnid:82XfX3sAgnkyCfRYC7z3Zv-->CONTENTS</div>
+      <div data-page-node-id="mEldz1MpteFzP6GM8QYqbr" class="toc-inner">
+        <ol data-page-node-id="4YttQnQBbVipjNu2GtO80I">
+          <li data-page-node-id="gRCFbvlZe7wmECC9pveqYD"><a data-page-node-id="uuKjU8SiQ9tP2ttKalnsCL" href="#s1"><!--pnid:uSxUL21TuTWyGC0Didtpa1-->产品概览</a></li>
+          <li data-page-node-id="sAbsnvaNoMva0ds4eqgUV6"><a data-page-node-id="kkAvCzgR1BIzzYqXXp2Z70" href="#s2"><!--pnid:Li0ya2aRazj5o6prKyRgyk-->视觉规范</a>
+            <ul data-page-node-id="E1R76Ijs72nZsViDsUGceZ">
+              <li data-page-node-id="3qkhoiW9tPFFP3xbXx8gUX"><a data-page-node-id="xRmNH22BuUq3yTormi3Jtp" href="#s2-1"><!--pnid:EbJ5LlmREa9Y7GBGw9DNbt-->方块色板</a></li>
+              <li data-page-node-id="QsDE01VIG15J12rLCoxbFO"><a data-page-node-id="fvctZgjgl5q8fqIs3GfriW" href="#s2-2"><!--pnid:dOOBcx4c6k0oHqPCB4fm36-->界面色</a></li>
+              <li data-page-node-id="by2pPb0nUS0oG5rFD5a4Cr"><a data-page-node-id="LtXPaXhSDqEWIXzu0cMwaB" href="#s2-3"><!--pnid:HWBYDdn2CxMO0yNQeqBEBu-->糖果要素</a></li>
+              <li data-page-node-id="hB7hujwhDlS6MJcn7hUitk"><a data-page-node-id="ldEddv7yjPcaIaI1sMSkyz" href="#s2-4"><!--pnid:aoT98lCkl087hwZer00glo-->按钮配色</a></li>
+            </ul>
+          </li>
+          <li data-page-node-id="2tzdtaSWEviBeSFhl7fGYU"><a data-page-node-id="tsKue33XICCVOvXHzuP2Ub" href="#s3"><!--pnid:oTkfOFDGcRhaHmhFsOPGZS-->尺寸与布局</a>
+            <ul data-page-node-id="XzksfT4zCHjgkUJKZcLObG">
+              <li data-page-node-id="jFY96uaSOG5szX3noIKgX7"><a data-page-node-id="U6MGkIkfLksc14chra0pY4" href="#s3-1"><!--pnid:yEcA51DXlvjwC3XFWkgnYy-->棋盘</a></li>
+              <li data-page-node-id="TvXv1RCeRX2SiNFpsk07qS"><a data-page-node-id="v4NOUdDsAdvGOElBSV0RmS" href="#s3-2"><!--pnid:ZVMZEUxd3PdGbymKVQW40R-->布局结构</a></li>
+              <li data-page-node-id="biAtesFRmB0vghtoWB16BY"><a data-page-node-id="u2TxtRmI28KullomPS70Fa" href="#s3-3"><!--pnid:K0NxFoBeLliwiHwy5VJsJQ-->按钮档位</a></li>
+              <li data-page-node-id="Q8PW7pjc1yay2VE3h92GxL"><a data-page-node-id="h0hpUKkf8YjCP2xNlbCHN8" href="#s3-4"><!--pnid:wnFC2BEUVmNw8tmT33SW6C-->实测尺寸</a></li>
+            </ul>
+          </li>
+          <li data-page-node-id="ouuEIUcHxags4GicqfG4P2"><a data-page-node-id="JZW3RPtmhvhbyYvmuSZ2Ui" href="#s4"><!--pnid:oTOOmAZoYdW2nTBHnILt6w-->交互规格</a>
+            <ul data-page-node-id="x1ym0aPf74eD9p3nckUaCP">
+              <li data-page-node-id="VzJtoSNMjkWd6YnqrFecjY"><a data-page-node-id="bcnOnDC0gcrOgisKnxo4UB" href="#s4-1"><!--pnid:mG0kauPb5yvNWaEripFmMl-->键盘</a></li>
+              <li data-page-node-id="gfh7AZKVITTSTHrVYyXlg4"><a data-page-node-id="dQuoqrkQM94IFKdJx41p3x" href="#s4-2"><!--pnid:TsQiQa4yg1zhOP1qBELnzt-->触控</a></li>
+              <li data-page-node-id="F2Jiqfe0jhRInGRJaRUrqo"><a data-page-node-id="B0H8u3Wt3U9pa1A4GDsPc8" href="#s4-3"><!--pnid:1NSKiHxVGmDBozr4DQQVKt-->手感参数</a></li>
+              <li data-page-node-id="Qo2EwF6vv1Sk5Kblm9qxqB"><a data-page-node-id="j9YH0gNMKirn1C1iU70XJT" href="#s4-4"><!--pnid:QNbs18jssjgnhXnYTu4XEr-->旋转系统</a></li>
+            </ul>
+          </li>
+          <li data-page-node-id="oTMH8lZuiQGT1DegzsxOBB"><a data-page-node-id="TjtKyEl75RxHvCiJiIFgAk" href="#s5"><!--pnid:GHqsro5q1pgMAtREuass23-->玩法与计分</a></li>
+          <li data-page-node-id="OTwGtRYczlSTG9HwKsp4jg"><a data-page-node-id="op9cKKpjnTnZYPd0iXl6Mr" href="#s6"><!--pnid:xWSA64fpzknmTc7mUQoPoC-->音效规格</a></li>
+          <li data-page-node-id="Guvp0YUpewN8L01aleepp4"><a data-page-node-id="soxKzqnbuRjvYbeqfbKm46" href="#s7"><!--pnid:AgX6vxUlS0F0okWuS2EDBd-->动效</a></li>
+          <li data-page-node-id="SfO9MKlSfkIiHOcmVC4KPB"><a data-page-node-id="UQOwzx5JEV6oYjz9DSIPOp" href="#s8"><!--pnid:sQrZx00ysWIvmJth1c04xQ-->代码结构</a></li>
+          <li data-page-node-id="9W0xCHtQEUaEL3uPuB70BA"><a data-page-node-id="1APqj7LmMjCGhAx8rnSE0Q" href="#s9"><!--pnid:WD0NVzAbn1iARIJuhfn5DJ-->验收清单</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main data-page-node-id="Iq7Cq0Gr9MX8YkBHLKMQ2t">
+
+      <!--pnid:3BsAtC4v2W0LnNk8mfvnI0--><!-- 1 -->
+      <section data-page-node-id="2k5ZB5NcQl2nCUBkKtvS2e" id="s1" style="--a:#6ABEF7; --b:#3F8FE0">
+        <h2 data-page-node-id="xthvzKJ0ItVLqAGq4oTsW3"><span data-page-node-id="lpcJNZhZlbVHzrThJXSDe6" class="num"><!--pnid:bikxMRUEk8GlGcFfG0pujI-->01</span><!--pnid:XEXvsFzHNVCbJuo9N4ycSQ-->产品概览</h2>
+        <div data-page-node-id="jHeT8ib1YeQn2pv8Dm7te5" class="tw">
+          <table data-page-node-id="WJt30eq92VCsJIjCAB3mcI">
+            <thead data-page-node-id="xlMy9p3TeLklFLg6Nn6wFQ"><tr data-page-node-id="gOmYIu3g2DpsSzJSwiwYBc"><th data-page-node-id="buvfSO7m6x6QfFXjyH4d3Z" style="width:34%"><!--pnid:h6jZUPN8mOe8PQElBoPKvn-->项目</th><th data-page-node-id="1n2ooD48wwfBrCEpJzd1E5"><!--pnid:1cbc83FogxMG4yoHT4PyBA-->规格</th></tr></thead>
+            <tbody data-page-node-id="AYOmlBAgfdPyDOZAI5atnp">
+              <tr data-page-node-id="DbSqo9XRdwYfMizQlR4a4H"><td data-page-node-id="SRMkdvLPDxP6zfJFOw5ghM"><!--pnid:wqhh2cUsqzYSlYQBkg4AwT-->中文名</td><td data-page-node-id="oa6bFTRPTgIXbqLl6oEIGC"><!--pnid:NbPo5hBSoAeE1LjhMtnyL2-->糖果方块</td></tr>
+              <tr data-page-node-id="6FlGcNSM1qFutQlFuqW723"><td data-page-node-id="6lzVmerKiqPcw0UiVzSW4c"><!--pnid:PlJw9FDv095qN02xaoRzol-->英文名</td><td data-page-node-id="KKYG6oov6Bf2lK8RdXzTMu"><!--pnid:YPUoJAbsu3Op0pRtBUsYKd-->Candy Blocks</td></tr>
+              <tr data-page-node-id="waG6IwFyf8ShkmKdVGMlWT"><td data-page-node-id="63QIHywNyqjWo1EXJXLv05"><!--pnid:dZlUSKf42APAXUSXHW3IJB-->类型</td><td data-page-node-id="6KtSsbLkPsSDBDX74BLhu3"><!--pnid:8CxhX9XKVK4cODwwsDBKqt-->休闲益智 / 俄罗斯方块变体</td></tr>
+              <tr data-page-node-id="hiBiU7NkfQvTUbJlHvBviA"><td data-page-node-id="vr7EcTNwcwOw9UuctvPwff"><!--pnid:I9idzxykVn8YR5ewynJoOM-->运行平台</td><td data-page-node-id="j3q3ydi1ud84wv81dYfDWC"><!--pnid:sq7edSrFMXar28tXt1CGt1-->桌面浏览器、手机浏览器（无需安装）</td></tr>
+              <tr data-page-node-id="Jsjl5fo8da3DmWuuNzRdKO"><td data-page-node-id="2BQndr8eIDfFjyROmainKF"><!--pnid:K9Jzn4uKU8doYn2CLmxH0b-->技术栈</td><td data-page-node-id="fzW6HM1mIyKBbd6SNEdlZ3"><!--pnid:cSkFwNYUjIfXbh3PNVSLF8-->原生 HTML + CSS + JavaScript，Canvas 2D</td></tr>
+              <tr data-page-node-id="xdn81BMNLPZHmRTshJtdFP"><td data-page-node-id="6jVVy22kqiASCmJWpHDAAL"><!--pnid:xN52KcbasOX8MF9Dp2TM8r-->外部依赖</td><td data-page-node-id="3pZHWtkh8HDp2u7rNpF85v"><!--pnid:YSBs3OBI8glhrJK98Nzqqg-->无（字体、图标、音效全部内置）</td></tr>
+              <tr data-page-node-id="w7DS52Xgva3vy5J6anEGLj"><td data-page-node-id="xhixe4AVlSFHQyjGlyDDOo"><!--pnid:C9rTqR6GvWR17Z3DBdkYrI-->数据存储</td><td data-page-node-id="yJLPKPDePwYcbYNcWLhdCt"><!--pnid:kA7m6ImVnKuQ4jzdQVFKlq-->localStorage：<code data-page-node-id="u7pxiVUPYQpYISmuIe3vjB" data-pnid-children="4zI8kiskffC0UnZjWGJjZA">tetris.last</code><!--pnid:Apy5ZMBQEaHQrHJgNdvMZH-->（上一局得分）</td></tr>
+              <tr data-page-node-id="XpoJ6cf2KC5n6ilGKmc2Sc"><td data-page-node-id="ESk1vSLj2FUgwXnfNeiE3m"><!--pnid:lMjBbpzEqIRWiY9R9vycwK-->画布逻辑分辨率</td><td data-page-node-id="lRWnIKTlbQnkU2fDhK8LGB"><!--pnid:EqCqk10SGGnhUPy9dDRFwU-->300 × 600 px，按设备像素比缩放</td></tr>
+              <tr data-page-node-id="ce6DbPslRrPOktsGi4e3Os"><td data-page-node-id="6HSYh3ExMP2kcLkaip9l2n"><!--pnid:tRftMB2wWB82T741tnrivl-->文件大小</td><td data-page-node-id="5XhsinlwCxbn2xkqr2QSqH"><!--pnid:GJbkRDkNivfdtmMEZNgs8I-->约 53 KB</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!--pnid:uhdI9QkD0nE1UEHs3dqd70--><!-- 2 -->
+      <section data-page-node-id="WS0xDpQIuwznyG5xmOymtU" id="s2" style="--a:#FF9EC4; --b:#F26E9E">
+        <h2 data-page-node-id="tiIPjid9kqX5GVfHyiGm5q"><span data-page-node-id="QkLH9FqMlmooXhciGIYpER" class="num"><!--pnid:w1YDSwlV0ku2d8lxrXMfF7-->02</span><!--pnid:Ct5sS0luZNvPJsaqNwcAqD-->视觉规范</h2>
+
+        <h3 data-page-node-id="xxFn3HJMVtTM7Ea88bki9s" id="s2-1"><!--pnid:VNnySYHWPDpnkYhpN5EbyR-->2.1 方块色板（果冻质感）</h3>
+        <p data-page-node-id="R2CaJTIsvZ5euTOWwBcj5g"><!--pnid:762QbLjnaAU0ZPu6hug78t-->每种方块使用「亮部 / 主色 / 暗部」三段渐变，顶部叠加白色高光与高光点，底部有一条 20% 白反光。</p>
+        <div data-page-node-id="65GTSr45PYpjisOxbRWPNH" class="tw">
+          <table data-page-node-id="6DsgwM8auYdBnGtHg7h1Zs">
+            <thead data-page-node-id="9g7CXulk8Gi2nGFTHmCY5O"><tr data-page-node-id="eafdu6HZZnodg7cge6BJus"><th data-page-node-id="rh0tbAClAOcS0bxUKBLcPD" style="width:88px"><!--pnid:ChkIaGouGgtcdeAWC36cx4-->方块</th><th data-page-node-id="lbnK9BWWQc6WPZv3pPPjnC"><!--pnid:1xqxJTnheYcfKPrpvsXCgK-->亮部</th><th data-page-node-id="AYlFQncCD2CoUA6T6rYsVq"><!--pnid:kB21ktDPI7fTzjXLSHChn7-->主色</th><th data-page-node-id="uS3v9M3RCDUgdiLW9S5P4l"><!--pnid:JpdRvbGMaGWjjRumup1rOX-->暗部</th></tr></thead>
+            <tbody data-page-node-id="CP5p1SKim1gbesoE6LUyMv">
+              <tr data-page-node-id="ZqY0czRlqIxSp6cm8Aux9r">
+                <td data-page-node-id="7Xg6gHX0gKUvi13B6eh6Ov"><span data-page-node-id="4XvZOuGltB1KVQxR8uUkf0" class="blk" style="--l:#C2ECFF; --m:#5FC3EF; --d:#2F96C8"><!--pnid:RB4kAaQ6xvzj2DgPzAQHqr-->I</span></td>
+                <td data-page-node-id="ZaGmKlGahTEcIQLBV2Q8yh"><span data-page-node-id="Pq2f0xZ1L3IhnKZn49xbpq" class="c"><i data-page-node-id="CuQqz8VejBCehoVFA9xr1Z" style="background:#C2ECFF"></i><!--pnid:ZqTXvDHMeOxsACAhti4cwu-->#C2ECFF</span></td>
+                <td data-page-node-id="3MEjWCsAntyfd21Z4YawLJ"><span data-page-node-id="ccM9eBRFMNZRN33V0pGaul" class="c"><i data-page-node-id="6C8ArRJjMmiRnOMBGp3fpn" style="background:#5FC3EF"></i><!--pnid:YQUdR0wxY3Hzcyeyam3vjj-->#5FC3EF</span></td>
+                <td data-page-node-id="pEBYEzVvMjgaFwAR4Q8lt2"><span data-page-node-id="Ubr7B3iOBiPVCca9fQB2yb" class="c"><i data-page-node-id="EXGzGU4BECO78njVA64nc8" style="background:#2F96C8"></i><!--pnid:L94QngSIqUt9b0ry12O2Nh-->#2F96C8</span></td>
+              </tr>
+              <tr data-page-node-id="VNy3Hzxvuzdgim4amxQlEi">
+                <td data-page-node-id="crk6JftM4Kmbnr0a9MAQgO"><span data-page-node-id="jOKNXVBdKfYOjiMT2Iq1YK" class="blk" style="--l:#C8D6FF; --m:#6F8EF7; --d:#4259C4"><!--pnid:hDBSjRdH2cSLzfo2EuabFj-->J</span></td>
+                <td data-page-node-id="LqUoeVkTNA4jhf6LWAChF5"><span data-page-node-id="4Am5WtYmDTLAyCIh5CnlD8" class="c"><i data-page-node-id="QzoNM2LFxZPQsjeelOIV7E" style="background:#C8D6FF"></i><!--pnid:NeQA2OiA7y5IMJ1CcCgfJm-->#C8D6FF</span></td>
+                <td data-page-node-id="OzDAiLduo8HK13IEScq6cy"><span data-page-node-id="GnKfGvApFX5gsvPniGdU4Z" class="c"><i data-page-node-id="14RyVmiUJdMk1bLh2nYQYV" style="background:#6F8EF7"></i><!--pnid:KmPvIVo9l5MaqKgEeR3Hqw-->#6F8EF7</span></td>
+                <td data-page-node-id="DLFdc9xale8xZjNxRNRC10"><span data-page-node-id="pmZhroteXm4uEv79QmaU48" class="c"><i data-page-node-id="VKs35jcLTEBovsxHQSl3Dp" style="background:#4259C4"></i><!--pnid:PQYyyBovRQoJWgGKb1as1A-->#4259C4</span></td>
+              </tr>
+              <tr data-page-node-id="xnIa9FDf6p1XcBwZCFuyr6">
+                <td data-page-node-id="mmF4Brc8jURQbNNoPXfG2N"><span data-page-node-id="DVaCT9w28VfBv72YKqqwWA" class="blk" style="--l:#FFDCAE; --m:#FFA552; --d:#D9762A"><!--pnid:R9WuMbwJMr8F984PdUvMB6-->L</span></td>
+                <td data-page-node-id="0BUKIdjxmdMvgdhKMiDPxz"><span data-page-node-id="CLm29uoHQzQqCktFrDvn1O" class="c"><i data-page-node-id="CxZFbvhZvP6ex3z3eZIcrz" style="background:#FFDCAE"></i><!--pnid:cfW6L7r2L1EpkvWJ0N007F-->#FFDCAE</span></td>
+                <td data-page-node-id="aJ2HcMflBV0bTCLFVkorHV"><span data-page-node-id="GXZNMJXgWvasFmRZVdu7bO" class="c"><i data-page-node-id="62ZgtKbzRQhA1mgzJuZTKQ" style="background:#FFA552"></i><!--pnid:JxXCFR4phBVbDTB8raGRBz-->#FFA552</span></td>
+                <td data-page-node-id="PMGQyp9mtkDo5Bo7N0d3Rn"><span data-page-node-id="pHT4MafYCGNz6LdLW9BSR9" class="c"><i data-page-node-id="klrLw14PlUATNdm3j0enKd" style="background:#D9762A"></i><!--pnid:KiIODyR5deoR8CqHv5Rikz-->#D9762A</span></td>
+              </tr>
+              <tr data-page-node-id="4tGhsA14DzLfwvKINpVzYh">
+                <td data-page-node-id="3VXvCwZv2jBEbd9ggq5KiI"><span data-page-node-id="XQQkBNmQp79fjSf1thWIfi" class="blk" style="--l:#FFF3B8; --m:#FFD23F; --d:#DDA521"><!--pnid:x6oJDEAt5rJHET74T4r9uG-->O</span></td>
+                <td data-page-node-id="UKftVuf9Rm7C9hDiAeOs61"><span data-page-node-id="cCr6kNF50oQDFlPa0Pldlo" class="c"><i data-page-node-id="YuQPuSUSpmmiWJrudWirOf" style="background:#FFF3B8"></i><!--pnid:AttQqZPmRkqLfzv08hshcl-->#FFF3B8</span></td>
+                <td data-page-node-id="9ozd9ZgyeitbiFwXowYDdx"><span data-page-node-id="e6xBVTQldm57yRxe96o002" class="c"><i data-page-node-id="JoBztdNwC4VkMQDxFUf2XN" style="background:#FFD23F"></i><!--pnid:n5dtaNQejtoJHnxig7xY9Q-->#FFD23F</span></td>
+                <td data-page-node-id="EWTlnip2TF8he5zY6DxkHH"><span data-page-node-id="CuKqoXvmxPo7Qx7l0j4bDK" class="c"><i data-page-node-id="TEqUfhA1L9pSSdNljWWISN" style="background:#DDA521"></i><!--pnid:MM8vEaJ8EfjJeCyattUTMp-->#DDA521</span></td>
+              </tr>
+              <tr data-page-node-id="Nk1RFwnLGhA2ziXj2PIe97">
+                <td data-page-node-id="00B5fogEsUwXaej37DumF2"><span data-page-node-id="Tv4mwRoIOBAoNVO0Tfvrsm" class="blk" style="--l:#C2F5DA; --m:#5FD9A3; --d:#2FA878"><!--pnid:4ULqBsHv6nuoAmJ8ZHjFJM-->S</span></td>
+                <td data-page-node-id="YcrWbtw1S0OTlnBtLxrZnx"><span data-page-node-id="31XqbgdHtKXeyGSjvWKSBm" class="c"><i data-page-node-id="go2cMeAjNN3fnBOClYlDDB" style="background:#C2F5DA"></i><!--pnid:JCFPy5Y17WFBMtKEZ7M51H-->#C2F5DA</span></td>
+                <td data-page-node-id="roXbZOuAp5KXr5kNeeaJyx"><span data-page-node-id="eMZzs41DO9MScBtFxIdL0L" class="c"><i data-page-node-id="56uGckBadRFI3K9tkLZJQ9" style="background:#5FD9A3"></i><!--pnid:rTfAQOWfdtgU2dSwqkrL8u-->#5FD9A3</span></td>
+                <td data-page-node-id="wAMl5JkOU3eCuR9hIy6Jfu"><span data-page-node-id="eW44iRG0FdcIkoaS0wHOka" class="c"><i data-page-node-id="o2UJeNlAnw0F2m94zM5jF0" style="background:#2FA878"></i><!--pnid:mYgvENBwTAs2kij3QUmLmS-->#2FA878</span></td>
+              </tr>
+              <tr data-page-node-id="4OIfwNFbrfMdUxuxGQDfPf">
+                <td data-page-node-id="xRBtWGESoSi1mIazrrR707"><span data-page-node-id="JTyhOBkvCeU48RPJW0VvLl" class="blk" style="--l:#E6D6FF; --m:#B98CF5; --d:#8A5CD6"><!--pnid:3keBIQGBkIWEyBMkNRFMyU-->T</span></td>
+                <td data-page-node-id="ajXFsejA52FJC1eLvXutbZ"><span data-page-node-id="WyDxS2aOAENyldIfquu4iG" class="c"><i data-page-node-id="F6jrHAAngMdt5ID21WB5Ot" style="background:#E6D6FF"></i><!--pnid:xsopoG7oFhgrS7N2yO8YX2-->#E6D6FF</span></td>
+                <td data-page-node-id="mrBvpBgV3hpDjthp4Zl7VU"><span data-page-node-id="KpAS4uVZVK0t5MW1N51OzB" class="c"><i data-page-node-id="54OJD8o97dtjgzTiqF2lrz" style="background:#B98CF5"></i><!--pnid:a8uldwmMZp7jYNXZCU2Cqb-->#B98CF5</span></td>
+                <td data-page-node-id="ifFCo1n4oSgwfzHX5KzgpU"><span data-page-node-id="7HlYVQhYH1JbtINUhGVySJ" class="c"><i data-page-node-id="sNdItPnlBzLWczfJAf12BO" style="background:#8A5CD6"></i><!--pnid:jsRy9202dlaCmVPZtDaFbT-->#8A5CD6</span></td>
+              </tr>
+              <tr data-page-node-id="2KfEkZwMLmOrkJfTPIatG7">
+                <td data-page-node-id="uTCq5X72srWAWwwXwa5qMP"><span data-page-node-id="gaOvrsFXuznaLgQR9KI0O3" class="blk" style="--l:#FFCEDA; --m:#FF7D9C; --d:#D94669"><!--pnid:kPsLC1BXbMpXhRURNaqLU4-->Z</span></td>
+                <td data-page-node-id="zHZYjNezgAYkLAwIH5eLbi"><span data-page-node-id="hcrnJ7sGrgDVX9KTmGd5BP" class="c"><i data-page-node-id="8p5JeR49P8sZSMLFW4QZ2E" style="background:#FFCEDA"></i><!--pnid:B1DCW6f94vxT0V4MZ1ICrj-->#FFCEDA</span></td>
+                <td data-page-node-id="p7alL2gemtgRRvS5Vte1k6"><span data-page-node-id="LOa7IyRhPxqntXRug8XYGM" class="c"><i data-page-node-id="p3nZ7Lw3yoGxkLMbwleFGF" style="background:#FF7D9C"></i><!--pnid:jyrijeQ1q94jHnGib6vwA5-->#FF7D9C</span></td>
+                <td data-page-node-id="WBonI2e0ljdKMvn0UXECtr"><span data-page-node-id="gnQM91X0nt5eI3mYQVtTPY" class="c"><i data-page-node-id="I8QElmzl9ookDsaAghxjrd" style="background:#D94669"></i><!--pnid:AeBgEJpadDXat83xnGCevQ-->#D94669</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="qa3ONZlrB5M7lFRtBDyAmA" id="s2-2"><!--pnid:qP3KiMnMZZoHx0IKZXdT1H-->2.2 界面色</h3>
+        <div data-page-node-id="MIF1SlHwwU3rvUnyi6unqR" class="tw">
+          <table data-page-node-id="YrhNla2J8zffXCGOJzUJhY">
+            <thead data-page-node-id="Ho25Wj6M8lV4KELcrzgCrj"><tr data-page-node-id="iVecgtgL93UZ2CXV3fSoRb"><th data-page-node-id="yu9AlyZ99BChshPEMIY6fh" style="width:22%"><!--pnid:IcZiDfa1As1eAnzb0bN3kj-->元素</th><th data-page-node-id="VplRdMqWC5UntnTrlNZ7HP"><!--pnid:nQAGoCwQf4PYqYbuEeXt0N-->规格</th></tr></thead>
+            <tbody data-page-node-id="gfKbR3oFcEkg8QqxajddTw">
+              <tr data-page-node-id="4eYX1prlArPflpDPmnUHoN"><td data-page-node-id="woo91zO9tRzd7Mw9em87bX"><!--pnid:9O4Y24ObVw5eUUmvlpPmrl-->页面底色</td><td data-page-node-id="xKF9GjE286YsSGpXJi2zju"><!--pnid:cDtbZIFS857i1IFzUKuhJu-->多层径向渐变：<span data-page-node-id="ozjgI9681afspyyLTgckoh" class="c"><i data-page-node-id="kVbqHaE3CFmcMUmi5URQlf" style="background:#F4FBFF"></i><!--pnid:Tyb6s5GuFrWci5kgdrqy92-->#F4FBFF</span><!--pnid:dlz5scf1wDeE5bZbd30lCQ--> → <span data-page-node-id="wS0MwEGZUg74DW1u9xW47r" class="c"><i data-page-node-id="pdaehN6itCvNYk5yrctKpY" style="background:#E7F4FF"></i><!--pnid:CtnvgfdXk9MbXLljQuWGSi-->#E7F4FF</span><!--pnid:5AtBMQGEoP89wxBNWCZbXr--> → <span data-page-node-id="403J2T2DWbPnYemPXNo4h3" class="c"><i data-page-node-id="Qqx0SVOFLmjYf7iq1LUxJZ" style="background:#F8EFFF"></i><!--pnid:wQDAq359N5Fobzppo5gMua-->#F8EFFF</span></td></tr>
+              <tr data-page-node-id="GO6h4QegfBnvo66ubBkbNX"><td data-page-node-id="IXJV9O4n3n7pevD96qU3ky"><!--pnid:GmUdR7fqJZeazbQuHQeS5p-->主面板</td><td data-page-node-id="ZRPlYxxWHyJwz32RSSdRwr"><!--pnid:Gn2PDIxkK7MJWzvuBAJR0I-->白 → <span data-page-node-id="fbwFAOcLcVEu6Z2oAyPoc6" class="c"><i data-page-node-id="8WlKRRx49MN03WGVWpMYvz" style="background:#F6FBFF"></i><!--pnid:xaNn2DQJ27mts7uenpsweo-->#F6FBFF</span><!--pnid:FzEejvCdaaRGSEU6kkS1RE--> 线性渐变，圆角 24px，四层柔和投影 + 1px 淡蓝描边</td></tr>
+              <tr data-page-node-id="nloF9VU9ROfscRc4r9zn56"><td data-page-node-id="0DfKfT7dPi4pQjPuwTit3z"><!--pnid:0xy7lw60QrzORyAMRKOLl0-->棋盘底纹</td><td data-page-node-id="siacxIhKNePHCY8XEO3Val"><!--pnid:R2ZfkUnm2elT0biA1vYLB9-->冰蓝斜向渐变 <span data-page-node-id="IwrihTzoYWrE4p94MHrZxj" class="c"><i data-page-node-id="9qKfI0uGg9MrkbK1C41x8J" style="background:#EEFAFF"></i><!--pnid:eOD3gA763BtRenmt5Z87OE-->#EEFAFF</span><!--pnid:6yWtDwJRQAjxq5hr25QpJ4--> → <span data-page-node-id="qqR0WTBcL4jVQjXGLNkL4G" class="c"><i data-page-node-id="5se2AAG46sj6VHSChxucoU" style="background:#BED9FB"></i><!--pnid:ruPBbScRRcxVoKnwFwTHf6-->#BED9FB</span><!--pnid:V6gRidXWWUBlkYyUpifbSn-->，覆盖斜向流光与顶部柔光</td></tr>
+              <tr data-page-node-id="5sJw0mEnqbT7ikit9opt7o"><td data-page-node-id="ptIFOeL1Rlzoj2Vi9VZwQJ"><!--pnid:ICEsEZELJHxUPO3pGJkdZW-->棋盘格子</td><td data-page-node-id="2T27qUPyRLKUpmE8QyypIz"><!--pnid:rSHjTwJPyj4dGzsIk6Dz5i-->纯白 <span data-page-node-id="FhNiBNPXNAgF0pwsBItLIL" class="c"><i data-page-node-id="8u4FeJBn2N5qp5XXk6co8l" style="background:#FFFFFF"></i><!--pnid:kuChUqlUFPPX2hEUzUDVX3-->#FFFFFF</span><!--pnid:CozLR7f9pW2Z4aaxHslYii--> 圆角瓷砖，格子间隙 2.4px（露出底色形成分界线），圆角 5.5px</td></tr>
+              <tr data-page-node-id="9IWvzKBk8zQCx3gzolRmzM"><td data-page-node-id="Yda68YaJjEaSV6jKrg9ZRd"><!--pnid:2JUQlNw8WcjLGA7mg09sB2-->棋盘外框</td><td data-page-node-id="NDELzpdTo4MGrnuVbte7Sa"><!--pnid:SiUMV9LFZFq8VDmg0bnIdJ-->无边框，仅三层中性投影（环境 14px / 贴边 12px / 远端 28px）</td></tr>
+              <tr data-page-node-id="VUzj6Ngf2ZWiOdFkQPtLCF"><td data-page-node-id="2mDm7so1eir6bRdZ8ZZE7R"><!--pnid:BX8zzHpfElcVzO4eHWIFJt-->标题文字</td><td data-page-node-id="DxphHGqCQWRUZeghbk6bZl"><!--pnid:wsNUjAki0yy7VWCGX7xiac-->渐变：<span data-page-node-id="Rplw18uCtCEPIQlsM7Dc85" class="c"><i data-page-node-id="FabGqxBEJHg6s1xf8sBi1s" style="background:#FF6FA6"></i><!--pnid:fx1vAs7IjQjc9x8tTXuJnE-->#FF6FA6</span><!--pnid:D5YzzBrqnvDMkZQTmYNZrn--> → <span data-page-node-id="rNPIHihzsEP4OpgPKaWkFT" class="c"><i data-page-node-id="Oodjrl7momKNRfecnZMo25" style="background:#FFA45C"></i><!--pnid:TGzAVlW7zeDIUQPE49mtnK-->#FFA45C</span><!--pnid:LuhB0tyHGLhlbErOGOm3zx--> → <span data-page-node-id="kV5oNl5Qa4DuJj0EP8Fh2d" class="c"><i data-page-node-id="VI4hqijPFBrDGKQofX3fs1" style="background:#B98CF7"></i><!--pnid:FYtXpHSUqvY7VhaIC3kMQi-->#B98CF7</span><!--pnid:0BjXSSXeLzZVZvKyWUAJ7w--> → <span data-page-node-id="8oK7RrhiRNWfGWcYE3n5Of" class="c"><i data-page-node-id="VbVH2zNdJsos63yYn9e06K" style="background:#3FBDF0"></i><!--pnid:c5wAgRQt7Nzav7iBLCzE5m-->#3FBDF0</span></td></tr>
+              <tr data-page-node-id="z2vct1bY5RiQ2hUjK2HjTB"><td data-page-node-id="ssEdfSNfFumRA1SCd5GUiL"><!--pnid:wpUoLYOa9gPBxTsBMBpA8I-->数字显示</td><td data-page-node-id="2VPYzBweYN026qaGmXnEd9"><!--pnid:Ct2xcPXAZqfU3Quit4Sgi9-->点阵 5×7 字模，柔蓝紫 <span data-page-node-id="JAmyC7OfE4Wc37IDdqve9C" class="c"><i data-page-node-id="hjkzZqcVZjKJwNWNUqnGnl" style="background:#8FA8C8"></i><!--pnid:ir1VUENW7tm81K2cPSVKEU-->#8FA8C8</span><!--pnid:nhgsNGI5kaBtqwGG5aoDEI--> 系，带上下 LCD 残影</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="sz9iOa0WNUdeV1AAScGMfm" id="s2-3"><!--pnid:3Tyn7tF1BU23zVpIgPn4HW-->2.3 糖果要素</h3>
+        <div data-page-node-id="jDfaktlC9FvUkfcZLyoIZH" class="tw">
+          <table data-page-node-id="FwI0ggrikm8LZYNMci3xQh">
+            <thead data-page-node-id="TjcGwZ65rYnpVOPUKKmHqI"><tr data-page-node-id="qwFNdVy3d0pnS04aZK0OYY"><th data-page-node-id="6WyDHTfK8ecGZbxIBxItco" style="width:16%"><!--pnid:A88YAgudaxqccI4W5DD1dT-->位置</th><th data-page-node-id="UYH3bG1PaRlpNTJZVDadaG"><!--pnid:AiTmFnEC0SSsoMLnzakFdI-->规格</th></tr></thead>
+            <tbody data-page-node-id="EqtG4p9tzbLlchWeWFd6Ig">
+              <tr data-page-node-id="z85PjFqk0XMQl2zGuzMiWe"><td data-page-node-id="iVOFD29VgFbiR0rT7LOa0a"><!--pnid:yR8DQ8ZGvxVVTgWPwm7ZKj-->背景糖果</td><td data-page-node-id="wx4S6X6q3SGZEWlTd01emT"><!--pnid:45zSf1EJUTOqBQMJ6DT23k-->7 颗漂浮糖果，圆形主体 + 122° 斜向白条纹 + 左上高光 + 两端三角糖纸褶，透明度 0.46，11–15s 上下漂浮 26px 并小幅旋转</td></tr>
+              <tr data-page-node-id="JuJrqHId45B5zQxSl6q3a7"><td data-page-node-id="GSBxLctPVQoIyQbH9BHQl2"><!--pnid:25AhKvjC2hxvbPSE6rYFOx-->背景糖果色</td><td data-page-node-id="BAfQqXX23LjnuaVBI96NqY">
+                <span data-page-node-id="qHJu4wwYlFbkauyfLSj0pb" class="c"><i data-page-node-id="Uvz93LKr5J7fetcGxLPJtb" style="background:#FFC6DA"></i><!--pnid:7nzOBZImCSk45B1W81ZCov-->#FFC6DA</span>
+                <span data-page-node-id="wunKVHtJV3eV2mRRfXVYv4" class="c"><i data-page-node-id="wm1wRDtWmC91ZkKc3PSMeG" style="background:#BFE3FF"></i><!--pnid:WqqoErYV93lNxFFjXsxoze-->#BFE3FF</span>
+                <span data-page-node-id="wNVnAFDFwxlVkOtr1bIQax" class="c"><i data-page-node-id="E7VhfkjGlhHj0RBBR8bQLm" style="background:#C6F2DC"></i><!--pnid:MAMxyxP5p5B4St1BhQuKF1-->#C6F2DC</span>
+                <span data-page-node-id="tR8yP28hbpVV55PHTXJANE" class="c"><i data-page-node-id="O5kdqC4jcP1tn9VmMYLfAL" style="background:#D8CCFF"></i><!--pnid:wJhgjm1doSADJJWRhpk2gw-->#D8CCFF</span><br data-page-node-id="JKauqftIo9cabyNDfIWi6k">
+                <span data-page-node-id="yuQ5rjYYIUS80fx2aTyWvz" class="c"><i data-page-node-id="i8UeS4Rq3H35KEhsvMbiAU" style="background:#FFE6B3"></i><!--pnid:7EjqMY6P5HNebvY0acXusi-->#FFE6B3</span>
+                <span data-page-node-id="ws9QiCsudP4yTO5yov3Cko" class="c"><i data-page-node-id="3JJdHEllSoQTOEiok1VZd3" style="background:#C6E9FF"></i><!--pnid:65QF1DissdIPYZW5QtPCeu-->#C6E9FF</span>
+                <span data-page-node-id="s27eO5gFAzKJIH4wU1cYFx" class="c"><i data-page-node-id="Oj5lwU2dP0rhWxYks5JkKW" style="background:#FFD2E2"></i><!--pnid:xFb59AXO1ktKYUeB2dC9TU-->#FFD2E2</span>
+              </td></tr>
+              <tr data-page-node-id="z3iDEMK38P0TNMGMYHNHbB"><td data-page-node-id="aHtVDoUNdPk8PUatiRNXNF"><!--pnid:6X2QcpCYumaQgp3mL9CrmW-->标题装饰</td><td data-page-node-id="Y96lEFnHGXQ9hSolpgnWBL"><!--pnid:y5laKLGbQlQW3M4XNgfT2T-->左右各 2 颗圆糖豆（渐变球 + 内高光），3.4s 上下摆动 ±5px</td></tr>
+              <tr data-page-node-id="dRcEAvV4xJm6afStAIYdkW"><td data-page-node-id="VtoOkJ4fZCEBJRIrLG56lf"><!--pnid:cxdYgGLq4bxFruZXqnyVP9-->消行粒子</td><td data-page-node-id="dxHivjYqtfI8eWQUCJbhHs"><!--pnid:lTdeWVAAGmyMHFviku32BR-->六色糖针（小圆角短棒），每格 3 根，自转飞散，寿命 520ms<br data-page-node-id="j464deVf2tpqc2Sl9raatD">
+                <span data-page-node-id="gi7aSknGQMnB0fRaa1ECa3" class="c"><i data-page-node-id="Xy7novKItnewCwdx2omhAg" style="background:#FF6F9F"></i><!--pnid:5G1B3pJgJw8gMEKKaFt8p4-->#FF6F9F</span>
+                <span data-page-node-id="FztEuqNqDLEzoVxolOlVdm" class="c"><i data-page-node-id="W6XDrzCoatJul8erBFn6bV" style="background:#FFC94D"></i><!--pnid:po3tcUQi2oxjsgLVownRTE-->#FFC94D</span>
+                <span data-page-node-id="A5zBZYccbC4aeZGmrmL9Ck" class="c"><i data-page-node-id="bplA1kEfdLU1z6PomgLR1W" style="background:#4FD6A4"></i><!--pnid:UtjrD2rl7UlhgoDECbdo6E-->#4FD6A4</span>
+                <span data-page-node-id="OKBwtsBHGHqQnTfAdPt3lR" class="c"><i data-page-node-id="p30kyb1VJ8NUecvP3Ie6zA" style="background:#4FB8F5"></i><!--pnid:3rZWdqBHOI4uEzPDiyPDJW-->#4FB8F5</span>
+                <span data-page-node-id="yPVlQKPPUFXSIoiLXSwoZt" class="c"><i data-page-node-id="7c7vJYCXqDd1i5eFo289yU" style="background:#A97BFF"></i><!--pnid:HEAfMyg7iZxygbpUxSPGAW-->#A97BFF</span>
+                <span data-page-node-id="KpkHGhQp4MRI5xXRwXdiqQ" class="c"><i data-page-node-id="Fn2b5mAfCEMpRBmKF7gIro" style="background:#FF9F6B"></i><!--pnid:kQqJpsBrJvwopSdqX2YVav-->#FF9F6B</span>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="JqKBT0m9YuYAoBuHAvvWqY" id="s2-4"><!--pnid:d5YP1hVuNYXhxR0Ex1T0qW-->2.4 按钮配色（果冻球）</h3>
+        <div data-page-node-id="dX9yFqb3LnRfB0sOKZKmLX" class="tw">
+          <table data-page-node-id="ZRDNEnSgmG6OV90wfr5v5k">
+            <thead data-page-node-id="t6ekf3vCfjJWq1Zuhd3KlR"><tr data-page-node-id="zhPnTQall54ccDNmqpQDo9"><th data-page-node-id="5vltusan4wYX64XO3NbE3c" style="width:88px"><!--pnid:d6srG5WQwpTTEZZ4nwv2pJ-->按钮</th><th data-page-node-id="W0doMtjFGKdXg7ofQmGO82"><!--pnid:1bTDRaXW0Of0llX1cjZfpZ-->亮部</th><th data-page-node-id="WpjMQt7Ob2KelrXUxgGepi"><!--pnid:HK62nk1bFlqizkZwH0OkZY-->主色</th><th data-page-node-id="mgwXwXB6eOarUhtZ2IYzah"><!--pnid:gpGEnrKiYXwSM2FbuT9NDa-->暗部</th><th data-page-node-id="43Q0jAx8W1Oe9yxTYwg5Rh"><!--pnid:cY4fc78Jl7Nv7xGKFbHE3N-->投影色</th></tr></thead>
+            <tbody data-page-node-id="ENEI7eR4KDswLr0185Toam">
+              <tr data-page-node-id="60mPGZ22IkCNqPFIsG8p80">
+                <td data-page-node-id="56ukcmxokundGs2m2IqXFc"><span data-page-node-id="s2zNgdfvuDqHlIa3ycSTxu" class="row"><span data-page-node-id="vXSte2nSnhuafoBccvR68Z" class="bead" style="--l:#E2D6FF; --m:#AE92F9; --d:#7C58DD"></span><!--pnid:LbdtkpNk5sWV1oM6fZiDev-->旋转</span></td>
+                <td data-page-node-id="c1Xl8Lkq5wssmKUz3pBqBM"><span data-page-node-id="TqULyvwYsrA3ZwKlNo2E9w" class="c"><i data-page-node-id="w9LZJeR7mKyNYnTZLhSN5D" style="background:#E2D6FF"></i><!--pnid:AtNEIgKY3FVh3Y0dXaftje-->#E2D6FF</span></td>
+                <td data-page-node-id="tmhIk12IaGoejERUmnLh7T"><span data-page-node-id="kc3ncwL2PWA5S1BETzz6fM" class="c"><i data-page-node-id="OiFj5TcJMhENhabfyf6C3b" style="background:#AE92F9"></i><!--pnid:AtkqYng9Hg0afJMDOlqHHS-->#AE92F9</span></td>
+                <td data-page-node-id="ljyEMra0llgV1efpqgqASy"><span data-page-node-id="HhRbPomrxgEjmcK1cVKKG2" class="c"><i data-page-node-id="KAZaMXwwNiR0YxoafSbeHG" style="background:#7C58DD"></i><!--pnid:odn6hktPf2fEi7f6QXUcrU-->#7C58DD</span></td>
+                <td data-page-node-id="4MEXf71YnbYNnZEK7HgCLv"><span data-page-node-id="ipfkClae6QTfjNSruBlBYM" class="c"><i data-page-node-id="vX1TVfsLjm94hTAu2an4Ji" style="background:rgb(116,86,212)"></i><!--pnid:hZaez6wH19ozgVbkNCM5Gh-->116,86,212</span></td>
+              </tr>
+              <tr data-page-node-id="wZhRAeWR6OIUsRll1IFKkI">
+                <td data-page-node-id="p6ngY0UiqqIuFdHudqSeXK"><span data-page-node-id="ZgkWblDzV5l044YaLL8zzu" class="row"><span data-page-node-id="KhnbW2kdgtTX3jKZbHiQCD" class="bead" style="--l:#CDEAFF; --m:#6ABEF7; --d:#3793D9"></span><!--pnid:86yPx62cf054XNwJSUXp5i-->左 / 右</span></td>
+                <td data-page-node-id="l7euyPdJN8J0brAp2y4wXu"><span data-page-node-id="hHpU1DHnsQLvw4FhCiqPsK" class="c"><i data-page-node-id="V5HDXmZuvvexRWTjz0mxkx" style="background:#CDEAFF"></i><!--pnid:diOC7LCZ7JbO3JsPGe5pkZ-->#CDEAFF</span></td>
+                <td data-page-node-id="PY9pPtHNcaOLKl44NNIJN5"><span data-page-node-id="zif00uGDAkOIw2iXoGqAOd" class="c"><i data-page-node-id="8nr5ze4hp5sJtMZxiBMWm1" style="background:#6ABEF7"></i><!--pnid:INxuWUMZBrKdIe9oSCzlBm-->#6ABEF7</span></td>
+                <td data-page-node-id="MyvGsxybANWuGDyZMkTTaP"><span data-page-node-id="7FuvMchr6Kpz394jnz8tqx" class="c"><i data-page-node-id="RSj1Xs6KsQELtYPJW4bdls" style="background:#3793D9"></i><!--pnid:wihZ88i6GyWKgo7G3vBVCA-->#3793D9</span></td>
+                <td data-page-node-id="H0zKGZjI33V98B5HLMt3TT"><span data-page-node-id="1DdohjlUzNJyLWkXJ5GUEm" class="c"><i data-page-node-id="sZvAWHCNLOQBL721hIbAu8" style="background:rgb(54,144,212)"></i><!--pnid:JW0u1K3542IVTlccWq78we-->54,144,212</span></td>
+              </tr>
+              <tr data-page-node-id="QHQAQWE5ZRUzt7nCYz61Up">
+                <td data-page-node-id="IAPXs8zsbo6QKUDQmLZppX"><span data-page-node-id="NEdgLrZvYEdaDfHXEZrJvy" class="row"><span data-page-node-id="nqHGihudhAZZteYPigimdf" class="bead" style="--l:#CDF6E4; --m:#63D7A6; --d:#33B681"></span><!--pnid:TefHDg2chaJ7IZFABP3wpH-->下</span></td>
+                <td data-page-node-id="aP0cmQsZnR9uM0eIGvbXxw"><span data-page-node-id="AlVUwo5zaR0Uje6MmFUGQm" class="c"><i data-page-node-id="7rs6SaTneAMVju01FCM8Gq" style="background:#CDF6E4"></i><!--pnid:5mjaEC85hJSduf2Lk76i0U-->#CDF6E4</span></td>
+                <td data-page-node-id="zAFP8PalQ4erdOdSNLUpmK"><span data-page-node-id="hyIIV0tXNb239Xv8wPxILs" class="c"><i data-page-node-id="jk74Jdz7yr9OYJuslZG1dC" style="background:#63D7A6"></i><!--pnid:f18qin67Ldtt4tZkTeccjK-->#63D7A6</span></td>
+                <td data-page-node-id="msJfKaCBcKGYR31Ns0joV4"><span data-page-node-id="qUiqMtL2Nu68WrRzqZf8LL" class="c"><i data-page-node-id="NsK1sw7JDoDSXNq6LryPb1" style="background:#33B681"></i><!--pnid:LOn1iPXdE5zWoW5MI3VsfY-->#33B681</span></td>
+                <td data-page-node-id="axbCZtMYcfHJ3q4UcPC0i8"><span data-page-node-id="1wtqgGCdp8hopytsrfqPd8" class="c"><i data-page-node-id="2zjsoeh0WOwuzZBP8YpOIk" style="background:rgb(34,148,108)"></i><!--pnid:Cq1nkCCwnJHLIfTSbKlaru-->34,148,108</span></td>
+              </tr>
+              <tr data-page-node-id="eD0PoBNY9iw48OTZneE5ee">
+                <td data-page-node-id="YU44H4jfCaoMEcz5yHKx24"><span data-page-node-id="cSq3NSSWGguVDPOzAbqCAW" class="row"><span data-page-node-id="zPmD2iElYTQ2It028BG0wG" class="bead" style="--l:#FFD3E1; --m:#FF8AB2; --d:#EC5A86"></span><!--pnid:QE2NTpOLaBqKNwzPlshwNF-->掉落</span></td>
+                <td data-page-node-id="Xkro4I8Phg0OHMb52tdk3s"><span data-page-node-id="YcdUJsDaG4HOecar0KJzpQ" class="c"><i data-page-node-id="QdzsaQLRk0S5C5n4D4jTBX" style="background:#FFD3E1"></i><!--pnid:oMnFqvLeGUenzRzHZkzIPp-->#FFD3E1</span></td>
+                <td data-page-node-id="iEJxYsvKvv2wnVsZAHoI2B"><span data-page-node-id="aHXUWdgrmTYtBKPWxI1SwQ" class="c"><i data-page-node-id="dQI4UfmcP33gLRAXw142S7" style="background:#FF8AB2"></i><!--pnid:2ou8kJXWKTm1x8qC8Mze6O-->#FF8AB2</span></td>
+                <td data-page-node-id="o9zdNdp0nyWe69UvXMceo3"><span data-page-node-id="1gjVqrdrb48kmRFzuVMk1t" class="c"><i data-page-node-id="ujvJay5eeWBDbtteJLydkd" style="background:#EC5A86"></i><!--pnid:7BhDFAmhHKvQ5j98CmhnBV-->#EC5A86</span></td>
+                <td data-page-node-id="xDVXwxaaRfLVS1h5QGAYNG"><span data-page-node-id="uhkN2comunffW5S4x9YO0d" class="c"><i data-page-node-id="QRWyk05O4h6L4WjYVJRMmF" style="background:rgb(224,82,124)"></i><!--pnid:UHkDx28JjPpP4pzRIUqqtB-->224,82,124</span></td>
+              </tr>
+              <tr data-page-node-id="8uR8jPknJFrdkeRicV0IdX">
+                <td data-page-node-id="o5SLzrbIdlEPtPlIt4s8e7"><span data-page-node-id="zIkAv52CfxbHL8HrzofXrw" class="row"><span data-page-node-id="k2yX0K7xoRqdDRNYLiyyPW" class="bead" style="--l:#FFEFC2; --m:#FFD25C; --d:#EAA91F"></span><!--pnid:OvGhpvuKyBl4edUvdnh420-->暂停</span></td>
+                <td data-page-node-id="uXc3UJAFJTEGLTMiqMvLXh"><span data-page-node-id="e4hu7nuwutT82ILKs7cVhf" class="c"><i data-page-node-id="qkh6LIR0TmLSu594ux4jMr" style="background:#FFEFC2"></i><!--pnid:zbE9WRVdLzQYURyZq2oItC-->#FFEFC2</span></td>
+                <td data-page-node-id="QH3tndbfBwxoFpiubsgqFu"><span data-page-node-id="Ar6jJ3wZ0FvKDA7KiwYDp6" class="c"><i data-page-node-id="7KhUHVEC7azV6H7Vi26C8D" style="background:#FFD25C"></i><!--pnid:HUIawWMMWA9EreYLKzcFb7-->#FFD25C</span></td>
+                <td data-page-node-id="qe6qFwZLpk38F7gfGTnUrA"><span data-page-node-id="Ydo8bXiG6ogQ96xlPztH5K" class="c"><i data-page-node-id="MuvqupWjajVPIsi7aVHWh3" style="background:#EAA91F"></i><!--pnid:nBaFcEgX7fB4J2HZrBxCoN-->#EAA91F</span></td>
+                <td data-page-node-id="rGXnGSWf2DiN8QkaeaCaG9"><span data-page-node-id="AsWuCv0UJdAaisMOGeitHK" class="c"><i data-page-node-id="GGai09QzSdkFbHmN4aG3OF" style="background:rgb(206,152,30)"></i><!--pnid:8j66zlEK4qTO5pTI1TkX8o-->206,152,30</span></td>
+              </tr>
+              <tr data-page-node-id="Mwjq1BWAFBeS41flnJiQa0">
+                <td data-page-node-id="8uSpAzymtCel4daNJ6n6a3"><span data-page-node-id="7RrIXwGAMeeNIJtEPs4iGY" class="row"><span data-page-node-id="csF68EDt473RrmCjRMjAxR" class="bead" style="--l:#D2ECFF; --m:#6FC0F7; --d:#3A97DC"></span><!--pnid:qWnFappO2XNZqscdrl7eFM-->音效</span></td>
+                <td data-page-node-id="JBb9L13lmi2GNi2jjFpcGK"><span data-page-node-id="2sP96CwrT79Hchth7PQjBf" class="c"><i data-page-node-id="a8fwipSPAOyMMhZI0WpZjk" style="background:#D2ECFF"></i><!--pnid:WWnx1Vk9XnahD4g5NfbbR0-->#D2ECFF</span></td>
+                <td data-page-node-id="otuM9uDtpNeW3KfbMTj3Xe"><span data-page-node-id="Oqv4GtGwAszCRIW9OOSZlK" class="c"><i data-page-node-id="p3Xd86jlaZurVDJ9csmFei" style="background:#6FC0F7"></i><!--pnid:scem0pTR4vs4Mdax6mzmDF-->#6FC0F7</span></td>
+                <td data-page-node-id="iwMJ039tyiwxLqJBCMecYX"><span data-page-node-id="BT39H8JvpeIcaAoQDfTa01" class="c"><i data-page-node-id="7nXmB11WXCf4BsSAIfDvrZ" style="background:#3A97DC"></i><!--pnid:5hBgPnEfXVsUwKA0nDtvMv-->#3A97DC</span></td>
+                <td data-page-node-id="ZZIegyxdEzWyEla9LGY13O"><span data-page-node-id="vW505lmTos8YjjVsbcr9II" class="c"><i data-page-node-id="zd0uFJughe0glYynyjQXGS" style="background:rgb(52,142,210)"></i><!--pnid:fs9gInTu29stmmJCrPt0WQ-->52,142,210</span></td>
+              </tr>
+              <tr data-page-node-id="rKXUROct5SJWqUjRjZ4xmi">
+                <td data-page-node-id="wToVERW5Quhdb2ffiW5kAd"><span data-page-node-id="mEak2anUFoMHvSFayQoXz5" class="row"><span data-page-node-id="P6kLedolMfMEPSaCQ5kRWI" class="bead" style="--l:#FFDCC7; --m:#FFA176; --d:#EE7444"></span><!--pnid:WUOaaGdQwLNhCsnNlEhgIo-->重玩</span></td>
+                <td data-page-node-id="Wf8ojKGxVc3rRpU8wdvGfA"><span data-page-node-id="HQR0d3fDlGp1XqbjaU9Cy3" class="c"><i data-page-node-id="7qvSOGjv1OwwDOrXQpU3S6" style="background:#FFDCC7"></i><!--pnid:ugyFB9Sx9nlIrOXwz6eMiz-->#FFDCC7</span></td>
+                <td data-page-node-id="6ETnnPqmSvlCks2P3ZU8KF"><span data-page-node-id="ASD7pZ2Twfbl6gK187bAsA" class="c"><i data-page-node-id="qGx8iiMDb5XH0Hmvpvzndc" style="background:#FFA176"></i><!--pnid:LEYap60N4Ymz1Va1pSAdku-->#FFA176</span></td>
+                <td data-page-node-id="q0cvX0IYznMNsv0CwZGxdz"><span data-page-node-id="nIFeCzX91pkDLiuLa4AX6y" class="c"><i data-page-node-id="DAWC7v5BZ36AvHuVxPbhUO" style="background:#EE7444"></i><!--pnid:caw0thxwQLafJJ0tVwvymj-->#EE7444</span></td>
+                <td data-page-node-id="kbBGzXlY60VrbFwCfulq94"><span data-page-node-id="JuIpbq1SRmoOYOHmCSI5fg" class="c"><i data-page-node-id="hBagYu9ZrGFpQ5B0fdII3n" style="background:rgb(226,112,52)"></i><!--pnid:FdVyryxPlRcXc1BUxG6LSh-->226,112,52</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div data-page-node-id="B6GXr7AppPEDLeen3jtR2a" class="note"><!--pnid:L9Bdb6l4LlYEDj1Z6skAfC-->按钮为单层球体：径向高光 + 三段渐变 + 内沿白色勾边 + 底部同色暗部 + 中性落影（不使用硬边投影）。按下下沉 3px、缩放 0.97、内阴影加深。</div>
+      </section>
+
+      <!--pnid:8kZGjesjk7m3ZALF2RRmMS--><!-- 3 -->
+      <section data-page-node-id="ixIiVRvjtSKAz6eQ8KvS5P" id="s3" style="--a:#BFA6F8; --b:#8A5CD6">
+        <h2 data-page-node-id="2lT4NFfFxtVDipcJS8AMEC"><span data-page-node-id="ilgkfqcSCvjAEP3bJPHyWX" class="num"><!--pnid:5mRqwAFSZTV5CI6mFZvU7k-->03</span><!--pnid:LR38fd2DJiueaxnMKJcTJx-->尺寸与布局</h2>
+
+        <h3 data-page-node-id="IXpGUHSwlcNZAwupubPXWA" id="s3-1"><!--pnid:i9LZwpgt8R8z1GJFjCuVnH-->3.1 棋盘</h3>
+        <div data-page-node-id="LovyfaUHm3qcvRhccE0VsR" class="tw">
+          <table data-page-node-id="iTq4XXIu2l7KC9aTYStQ1m">
+            <thead data-page-node-id="kpAwHsdJYBiM7NKjOIu5xt"><tr data-page-node-id="3panj5C2ygTdpVOUYpGw8k"><th data-page-node-id="neJzfzQcFf82BwJiTtJVcI" style="width:34%"><!--pnid:Bj84ZY3D89SvM6w8LFKQkX-->项目</th><th data-page-node-id="2CNAeqY5fTnlePtG2NWkrM"><!--pnid:5y8e1YAAwI0K2R0wG0T1hS-->规格</th></tr></thead>
+            <tbody data-page-node-id="s2DPxpGMUwBfGEYm7ffG3Q">
+              <tr data-page-node-id="Fa4aSqw3ocAZ4YerIxjR2H"><td data-page-node-id="cZqmC46TMu48LbNE281X2G"><!--pnid:oNrDb9GEPQjVYKk2TTH1AP-->列数 × 可见行数</td><td data-page-node-id="iDgi6fruCQQbI3Cb8AIo7i"><!--pnid:61DITbajiNwS7FS2w1Skbh-->10 × 20</td></tr>
+              <tr data-page-node-id="caNaclhuhuRBJ935IaBQhB"><td data-page-node-id="UoJdhq3mIlNTIg23DccnNG"><!--pnid:Fy9iUYguYBHcPujJoIyQfj-->隐藏缓冲行</td><td data-page-node-id="cnTYZAI7VAkHgPC83nXLrj"><!--pnid:5sg1mV0MDoWfjYhd5xtEgT-->2 行（生成区，共 22 行数据）</td></tr>
+              <tr data-page-node-id="h7n6FSosYyNacGF8evN0Dq"><td data-page-node-id="mNCs8KHKnuiDH187mCBSgS"><!--pnid:eSg8V3o2CpijKEXjAyfLlk-->单元格逻辑尺寸</td><td data-page-node-id="wWVxUbZWNeOU9qDtHQDJLU"><!--pnid:hbihHd9yxKZP8a0dVjvL1b-->30 × 30 px</td></tr>
+              <tr data-page-node-id="B1fToB24luLOjqtaekjm4K"><td data-page-node-id="Ezg7mAa69c5A7Rz09HMqqS"><!--pnid:tHwgOj16HMXtbbuwKn1wiN-->画布逻辑尺寸</td><td data-page-node-id="laU6hB5GaaLT9F3TSPsQ8c"><!--pnid:LBr0EzWB3EJ4SSQtQwXmLL-->300 × 600 px</td></tr>
+              <tr data-page-node-id="dFJFwyC3ULUc91a9wSOka2"><td data-page-node-id="AFTprDfwZW58DIU1VchOg7"><!--pnid:3a7oJn8pXDetyOn4SftEEj-->宽高比</td><td data-page-node-id="Zx1Ak9U3Eee7B4kYArVW2F"><!--pnid:OE31LntlWEuFKmmyQy84cb-->严格 1 : 2（自适应时按高度与宽度双重约束取小值）</td></tr>
+              <tr data-page-node-id="6zAeQKooNuCf8oeQTZieqg"><td data-page-node-id="NU9KJgPmz7xuSuxaLEH4Eh"><!--pnid:ppkfbXr7zLUM79BEwzW6Jt-->最小宽度</td><td data-page-node-id="GnzanMV86x8CT96DjSUEsV"><!--pnid:ujbylVTtTGwocx777rV2MB-->70 px（极端小屏保护）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="QHruC9GKBzCORxa2hJd2Jt" id="s3-2"><!--pnid:jVInIvOlfViKSyEBAec0G3-->3.2 布局结构</h3>
+        <pre data-page-node-id="6A9Qo575qI06iMKWCdxwYe" class="tree"><b data-page-node-id="qLWDkiyLJvrFQLMmKv3S3c"><!--pnid:VcL045US3rrs3oR6eT6euw-->机身</b><!--pnid:Kf7kIF3XUmeYaNbdOoFZeD-->
+├ <b data-page-node-id="3PJ6PsPutz0kdzLeYs8X7G"><!--pnid:Qza9cCo40FFYa264ZgJt9z-->标题栏</b><!--pnid:wzMmzx65PSGKXdps2w1gvV-->（糖果方块 + 糖豆）
+├ <b data-page-node-id="2TenUHzpqaGL90La9tAAIm"><!--pnid:fOtQ9ihQtGxSRHi9km3tl4-->主面板</b><!--pnid:tEQBKmDJApHKWSLmgZSj0x-->
+│  ├ 棋盘（左，1:2）
+│  └ 信息栏（右，70px）
+│     得分 / 上轮得分 / 级别 / 下一个
+└ <b data-page-node-id="cSmaskCtg890JvxHLMnVGQ"><!--pnid:rloEzhvaFEA9nugSqpG8wT-->控制区</b><!--pnid:9lC2uJUgG09SBjzq4041Ub-->
+   ├ 十字键：上=旋转，下排=左/下/右
+   └ 掉落（右侧独立，与下排齐平）</pre>
+        <div data-page-node-id="z0lbZPVjIMhrtiU12sLbuZ" class="tw">
+          <table data-page-node-id="v6EBx5sqtr0RSS5ZRSstga">
+            <thead data-page-node-id="ufnBsMlKaDik02mU4UWXiL"><tr data-page-node-id="5ua6hBmLdR2y38KlCxKrzO"><th data-page-node-id="p62vekkW5XvSpbvx5FWIWy" style="width:26%"><!--pnid:unH6Gebr1ob43t5rWKjIDy-->项目</th><th data-page-node-id="jdBKm6YkUFHgRdjUGEWVzg"><!--pnid:nNFsRz3Bi9EEYoXt7B7dto-->规格</th></tr></thead>
+            <tbody data-page-node-id="lZjyXTzwxwPfh0UNAyGSy0">
+              <tr data-page-node-id="MkqJZ3ajqM0YlriaKwXxtp"><td data-page-node-id="hEEze5X8uv2LSu7HOrIMsO"><!--pnid:mqqNtUlVYsfF4VTWp5tlaW-->机身宽度</td><td data-page-node-id="8Da4SeG9QyEZSg4eljLp1c"><code data-page-node-id="P3PoH84Z6pSgVhlJT00ggP" data-pnid-children="IzCDIIxIZhJwl2eRmmXX6b">min(97vw, 548px)</code><!--pnid:3tZaKgvT0VOn2R33MRSajb-->，高度上限 <code data-page-node-id="cZQ1YW1oNSczhxX2orc5fB" data-pnid-children="UcenpkUQYZC5GyBRFzPBxo">96vh</code></td></tr>
+              <tr data-page-node-id="DReIAZUKEUqtQv0zW6y902"><td data-page-node-id="79WlGrkenWM0AiHBCEnwmi"><!--pnid:UtsZMj8flEdloLvnnu4X2d-->信息栏列宽</td><td data-page-node-id="AU6kAMMlrDCr5UdItYTmeV"><!--pnid:lL8ZfrVepX9ucrRGHbG0Ge-->70px（默认）/ 62px（≤400px 宽或 ≤640px 高）</td></tr>
+              <tr data-page-node-id="h3BaBM0EhYrYtvfBNB9AWr"><td data-page-node-id="7jAGnmKZSqZPCg2gB0hsJG"><!--pnid:ubNqzWh1PasGwc9osKt61X-->控制区对齐</td><td data-page-node-id="2HcgOKo1HEi9LjT2wFgvPC"><!--pnid:zlATh1pplOGO9BiIxu3jwp-->以「左/右」中点为基准，用 <code data-page-node-id="NgQjElkosbDj9y0VrxP1zg" data-pnid-children="zAxHGfDGG6guADCwcu4LCL">translateX</code><!--pnid:jZM5XLrinx5WH2D6PyXFyI--> 对齐棋盘中心（各尺寸误差 ≤0.3px）</td></tr>
+              <tr data-page-node-id="cjufnUqKezNleIkq2GdHue"><td data-page-node-id="jq5Cexm1cKgcRzBSIbj9In"><!--pnid:zBEo8Ftz08GuRPmrrypfSG-->左 / 右按键</td><td data-page-node-id="YTW5Q6da8UwpBiygGBoJl3"><!--pnid:wAAqiqYZKzh4kPC1xDwQsx-->比「下」高 10px（各上移 5px + 下移 5px），形成微弧</td></tr>
+              <tr data-page-node-id="8SMAbZKP7NFNHbax9h8sN5"><td data-page-node-id="gcGBbNeLUScWdD5EyNs5fH"><!--pnid:jOIhDBC7LHw8uOqEG82ysm-->掉落位置</td><td data-page-node-id="f0uAoZJfbG6nUNl9OM0m3g"><!--pnid:NqLq7wOOT0AL03mylWc0rT-->右侧独立一列，与下排齐平，左边距 +6px</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="wk0SHSJzxYuU62UHLV6OsY" id="s3-3"><!--pnid:vK8Kfi7VSFSzoWxxIPxxvt-->3.3 按钮尺寸档位</h3>
+        <div data-page-node-id="tZFOhm4Zh7wA2CAkXQoxA6" class="tw">
+          <table data-page-node-id="4IaQNPViyJgQ986awkz19K">
+            <thead data-page-node-id="oQkjf3dVhRNTa2j0ZfBFE8"><tr data-page-node-id="XV8SXb7Ru14u4mEXhJIYUU"><th data-page-node-id="uEaymooyewcegu0Zltcz8H"><!--pnid:wpmyxs526kxvz50MbkqjaP-->档位（触发条件）</th><th data-page-node-id="vuNMTVz9sLVLBVua4CB8ni"><!--pnid:mqbyoaK0Fv334LSWYYNcPw-->旋转</th><th data-page-node-id="3JZYZqokiBZRmsxW2lR9QD"><!--pnid:cyPvxAip5rs1vEKlUBjyRW-->左/下/右</th><th data-page-node-id="Z9zPtYDV48KBQUXgRrzX5a"><!--pnid:3Sx2PE9irDzMhXbZmx4cdP-->掉落</th><th data-page-node-id="eG25CZl6N7bXiwxS5E9RlQ"><!--pnid:lFSKed7i1PcAbxXkjcV8sv-->功能键</th></tr></thead>
+            <tbody data-page-node-id="StRh7ej4aV7osCKAIlmTUF">
+              <tr data-page-node-id="DEDk67Lox2u9zTqQYsgtq6"><td data-page-node-id="PF7C55N6Lc9wENhCALuC0W"><!--pnid:f6GnPsbodbsiPR6fEjfojq-->默认</td><td data-page-node-id="TP5dJ9VWoyH31le3qvyrbR"><code data-page-node-id="r8O3AygHa0OlOhAERZyX19" data-pnid-children="kHS7su8ru8cnZ37sPeWRz7">clamp(58,14.8vw,74)</code></td><td data-page-node-id="coI4xv1Yzaoxo82jOgFG9V"><code data-page-node-id="TMLV0bnbPVBT3sG29Q3OE4" data-pnid-children="SnTsPx3eUwBVfkBw1tHqYl">clamp(52,12.6vw,62)</code></td><td data-page-node-id="IhZu6n8dkbi0Db22oUWkWu"><code data-page-node-id="Dq3W1cthJAgbuTedbVSEi8" data-pnid-children="GLXDXUEt0vevKMXYhyRbnU">clamp(54,13.6vw,66)</code></td><td data-page-node-id="7nILntJUmyekP5rIPXGLak"><code data-page-node-id="i3CidMpl5PtuezegHfCNFt" data-pnid-children="maT0KqS3HnrB7JuoAlyBmy">clamp(40,11.2vw,50)</code></td></tr>
+              <tr data-page-node-id="b7s6ZdkoMFviOfKCfP2u8X"><td data-page-node-id="S8RBtQ8HsxXG60WLLveTOG"><!--pnid:OtUVEHn2x51WXcd0t63AEJ-->≤820px 高</td><td data-page-node-id="eAjMraYHV5yUpWj7As1VzY"><!--pnid:cpohejTKex5bu3TSh4nch5-->—</td><td data-page-node-id="Lvy2yfB1AyjWXlq5FBkUSK"><!--pnid:XCZsUdvvUvN5Bb5E25Vqi3-->—</td><td data-page-node-id="p3EKZaDgbtE6QWQIeLXyrs"><!--pnid:OfZrLOWwLomxZQ8cnPw9rJ-->—</td><td data-page-node-id="QyJxOc3aotf2AdPiedr7YK"><code data-page-node-id="tnOgG5iS4PweyRm5mAlPPn" data-pnid-children="wYMVcbXS4jQNqSOCIBHpua">clamp(38,9vw,44)</code></td></tr>
+              <tr data-page-node-id="PlJ6rVwX1Ar1L2ksgGXhOi"><td data-page-node-id="B44NK6Rc17rsELni9z7B6s"><!--pnid:dmwJruJ2dk1Q5UAkhe0rF5-->≤400px 宽 或 ≤640px 高</td><td data-page-node-id="Cmkt0hg99ZUGxV6ieF3IPC"><code data-page-node-id="aCR0uuhY5godio9pR6HQME" data-pnid-children="3TOgpbOMEEBmtNXlIrsSLZ">clamp(54,13.6vw,64)</code></td><td data-page-node-id="7tLAWaDd2gM73TalMP1tnH"><code data-page-node-id="E6Ft9Dbetk81VkFIn6vp1f" data-pnid-children="JZ1pvojQW6GyYOQq0HUoqL">clamp(46,12vw,56)</code></td><td data-page-node-id="9XN9UcVaIWGqXO8v9QjU3b"><code data-page-node-id="Xbj2MNNR2zd05smYZ1ZihP" data-pnid-children="kvlJVbpeqz9NIE80uVjRGV">clamp(50,13vw,58)</code></td><td data-page-node-id="mimlU8Ze31MU92GPKUWwpp"><code data-page-node-id="NA0qz3uImJp8f0ON20ELY3" data-pnid-children="N0vEoW4stT9PlhkMn5INYa">clamp(36,10vw,42)</code></td></tr>
+              <tr data-page-node-id="74JsmXTJlkud9PtCI3gWJY"><td data-page-node-id="HzTcrIxgp5JlBTSzDDGBYO"><!--pnid:eyOZtqIeL2JAAkHmaQTzb5-->≤600px 高</td><td data-page-node-id="Bm29KtWdtfmYnoQ6POfCwe"><code data-page-node-id="QgQCgqlKP1lijz66JMl8tK" data-pnid-children="gGJ2uN3iUjGvER2mFytM9H">clamp(46,12vw,52)</code></td><td data-page-node-id="3yP62wbyQMHwpAfXiWBUfo"><code data-page-node-id="OFUUQPFHuZ3P60gSMrWY08" data-pnid-children="U2NuiSIOuxNgKCt01JfFF5">clamp(42,11vw,48)</code></td><td data-page-node-id="z4bXXtYe7gv2CmrBg0a6Ob"><code data-page-node-id="Q1JjIaT7nWxxsdRanMCjH9" data-pnid-children="JA6S28EnnQppvhdFa1SuVW">clamp(42,11vw,46)</code></td><td data-page-node-id="iLCuQ4LyAFEziiak9Hwcxq"><!--pnid:e97XFqsLvkLZ0d66nOeERm-->32</td></tr>
+              <tr data-page-node-id="NQTXHColS5kGHCemWpGron"><td data-page-node-id="Y9vsupfiUEwYuR9W0DJBVx"><!--pnid:yDDUpdUjCWxFB6cA7hcHBo-->≤560px 高</td><td data-page-node-id="OmsKboGVxLPWqwubGcfsyN"><!--pnid:FjgpKvQyAHkZF7AiY0fYbk-->44</td><td data-page-node-id="EOaHWQ1g8lu0zebgZnTDoe"><!--pnid:Gt6Pw1GOb7hxFgH3roJkpV-->38</td><td data-page-node-id="cwp2sQxwSdDPMNs1xrTpff"><!--pnid:EUS72e9ILKu54rMeVzqNDd-->40</td><td data-page-node-id="i8DJCVvBuSvQ1bsG4pJHWN"><!--pnid:veozvkrUXB83p25EduJ4UI-->26</td></tr>
+              <tr data-page-node-id="DriQuSzo3v36JqvzScwt83"><td data-page-node-id="T6AYuBg2TSN1cPkjj4VNBI"><!--pnid:GTcYxGyVtCuGPyMQJtHg7w-->≤480px 高</td><td data-page-node-id="MCy0H6W2WJ5pAAtBi85qvN"><!--pnid:Gu97n2yEVwDOE3NyXvFK73-->34</td><td data-page-node-id="eHatn2YgMoOGY9uvbdagWi"><!--pnid:Rt3dyb5iNTe6KlDX5i1U8V-->30</td><td data-page-node-id="WNraNEj3N7INj5hXv0Fvh3"><!--pnid:Mix21ZyV8UIuf8JZHrQ1MJ-->30</td><td data-page-node-id="dwVQFcg4tUg19Vyfx4OlXm"><!--pnid:8ChMLEw5TgtsFxb4sa5xGd-->22（隐藏按钮文字，只留图标）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p data-page-node-id="gAtBb3kUhxjUWAGouEgsz3" style="font-size:13px; color:#7B91A8"><!--pnid:3tZF3Wf25QBi3CvWbgqVyM-->单位 px；宽屏（≥861px）仅把键间距加到 20px，尺寸不变。</p>
+
+        <h3 data-page-node-id="QXuzZdGgYVaK5wGeLGNyvg" id="s3-4"><!--pnid:G6z5OoV1T5JhtgJjq4plJT-->3.4 实测棋盘尺寸</h3>
+        <div data-page-node-id="oDQYKRsntjmlAV22t2yCo6" class="tw">
+          <table data-page-node-id="kB7PIZpQ5wh1hE1ScBrkpM">
+            <thead data-page-node-id="Z1E2BinWf5zS7L71c7NcgR"><tr data-page-node-id="D1P9fOQ2QFe0lbts1gi0eG"><th data-page-node-id="7lD61sXDJCKrQ1M1CTeBq0"><!--pnid:nZjDqoc9VyoY5z4xlsFeCK-->视口</th><th data-page-node-id="1BK3nalYwDyXGtNhA4DfUc"><!--pnid:M1M8qxcsVMtbyBgvIoQui8-->棋盘</th><th data-page-node-id="qR9RfOUcjxJLn0nkYd7yW1"><!--pnid:YwcTLrhpXcn50YqTJesHxx-->比例</th><th data-page-node-id="KZUY603kabIgZ9aXZ89ch2"><!--pnid:JsmnGWYmoOlG2Rii5U4ra6-->判定</th></tr></thead>
+            <tbody data-page-node-id="HUgC3seVFg67bjEC5UxJzo">
+              <tr data-page-node-id="yBo3RXsHhndJJ344LeWy94"><td data-page-node-id="ieHYFlaEAAJExC96aBohSr"><!--pnid:Wie86jfTOp9nEs8VDSxr34-->320 × 568</td><td data-page-node-id="Vb8FotbGaoIzrMmhrDuEne"><!--pnid:pCN5R4sgN9yELPZEoLlEGg-->181 × 363</td><td data-page-node-id="BYXZgdQ9Sqgl5ELaHLUMnz"><!--pnid:EnnuKUL9Eb7TJm9Wg1Oapx-->2.006</td><td data-page-node-id="2qgNSHS6k8othRdUpLJnZt"><span data-page-node-id="rIEGy1kVI2LkeSR8BMT0xL" class="pill"><!--pnid:oMENoOe3yu2Og6apyRhqbZ-->1:2 达标</span></td></tr>
+              <tr data-page-node-id="6AWLeq1MmbxAoPWH80ij5o"><td data-page-node-id="SfO9BxsuqLW4Zrl5OEF545"><!--pnid:E5JS0ghgagjThb2jwOFdL8-->360 × 640</td><td data-page-node-id="zyWnw9hldR8uRcwbIY6gdV"><!--pnid:RtC2TSpfas9McRnpf36ffh-->206 × 412</td><td data-page-node-id="CLWBCST1mQNOgyhm3FKqwz"><!--pnid:gZwNgFomYq0Pd2Xr96ljuJ-->2.000</td><td data-page-node-id="mIOa2YNRqLzsg8g1T0jyqF"><span data-page-node-id="bUwLg7B5le0owcXPLuNnDV" class="pill"><!--pnid:TqmXYZPUuXKzylC3RXEmeJ-->1:2 达标</span></td></tr>
+              <tr data-page-node-id="M6v8YuQ4PKQNgpo3BuJK24"><td data-page-node-id="r6zu2jU7jyS3bRPvuvGd9a"><!--pnid:p174ymwcRnAFuwMIBKj2SH-->390 × 844</td><td data-page-node-id="dLlYlDz7jzKBwqdp54nYnM"><!--pnid:fxulgjqNixKcbfkco23CY6-->278 × 556</td><td data-page-node-id="PAx7YgXQO8tkmXTwormJVi"><!--pnid:LS8o9jYOCg4nzmF9ezePHJ-->2.000</td><td data-page-node-id="UyzZUeIzdpccThFOITaHyK"><span data-page-node-id="eFMlBGgkanXdEcNLZK4G4K" class="pill"><!--pnid:gGbDYagxywuG2H6vDKvoUG-->1:2 达标</span></td></tr>
+              <tr data-page-node-id="Xhuv8LZvv8nk4OHZXvKDf0"><td data-page-node-id="oApPaL8gepXsz6tkf7bZsu"><!--pnid:uaIYYZad9PvJ7Rv7LJf71I-->430 × 932</td><td data-page-node-id="vUyYDfhklqVvUctWicz9cU"><!--pnid:0pMiLubU05EjnFIxH2tVlH-->306 × 612</td><td data-page-node-id="FGgfJDxKPneUdn7IPLfGsf"><!--pnid:fsd2Z4f2AcxF3tyOVgBuUS-->2.000</td><td data-page-node-id="8TFI3B93l1C4jAFXyHfbmX"><span data-page-node-id="ajtiT54qR48iW9VDMfVhn6" class="pill"><!--pnid:n63knRWLObS9xGwRYhVSY6-->1:2 达标</span></td></tr>
+              <tr data-page-node-id="MhlwevvdmedqrIcKDZ5ojh"><td data-page-node-id="7vjrr47EUpkl8e87dqxGI5"><!--pnid:yYyZfaYv0UXKFeh0VbdONP-->820 × 1180</td><td data-page-node-id="Vlnj2p44vTbrdfAY139Cwy"><!--pnid:6QO5J0HqNuMppwQmZKgVE5-->396 × 793</td><td data-page-node-id="Gqg5mKT4WgnNalxHxJkteE"><!--pnid:ADKwdVwjZ25F0vci1jDfe3-->2.003</td><td data-page-node-id="GJCxlZVxmAHiEUXWXpKqGp"><span data-page-node-id="5PJgyXPkl0JNIWvZxzyUxj" class="pill"><!--pnid:vpdaHFUpOZZpFGCaMrCUi3-->1:2 达标</span></td></tr>
+              <tr data-page-node-id="xGAZIE33mEqGvkMUzFqxPU"><td data-page-node-id="Wpld4Gtkz3rmH4I96yBSDx"><!--pnid:FgI5rwoRGmYUCu3RI2F94M-->1024 × 768</td><td data-page-node-id="Yjn9m257JBhvKRGml4Bv0z"><!--pnid:A3EzNaq8vBO5rERhCgIopQ-->244 × 489</td><td data-page-node-id="UEu9rBQrQXo3eud5m0GQmb"><!--pnid:DgoJimQR9WkuyDx7FBsv0e-->2.004</td><td data-page-node-id="KaOAfeUxV1zV1KDaNtW28S"><span data-page-node-id="oj2tDiCBCfsLSwN6eUqGBW" class="pill"><!--pnid:xhDlIr2wX6m7IkJa9PhFle-->1:2 达标</span></td></tr>
+              <tr data-page-node-id="NMpL4oIcDjLx613wrTDe0s"><td data-page-node-id="IcKJByskG7u8T3aLU6IYS3"><!--pnid:qT2S2KPQ3gRnItFzSj4Emh-->1440 × 940</td><td data-page-node-id="VNdjeQeIOaNKtucKGXaXZz"><!--pnid:mUx3t2NJwOasQK0yIHpvPB-->325 × 651</td><td data-page-node-id="9G0nsxfhkN8kSv6aOhgcFs"><!--pnid:klkEf7hEP5KKhp0OLP82LX-->2.003</td><td data-page-node-id="saFrPl3ZMJfHeAoFrDWnwW"><span data-page-node-id="j6ZfuBKqG6VFmbEX9oIjOd" class="pill"><!--pnid:poeW9FQCZWHPu7Hav5VYTM-->1:2 达标</span></td></tr>
+              <tr data-page-node-id="APPageys5LOyV88LbrzeOl"><td data-page-node-id="AWrIBO0h1QtR07jLt6popX"><!--pnid:UirvGH55juwqnvrY380R4F-->844 × 390（横屏）</td><td data-page-node-id="QOpb9QZonG8TUfBFIvLNnd"><!--pnid:mBBe3PsqtgHMeDe3fbogz8-->125 × 250</td><td data-page-node-id="x374sLg7rFr2bf0hmZqywR"><!--pnid:6baNDCBjt8VSgMG2b02YTc-->2.000</td><td data-page-node-id="ZrgsNBTIThWsKMwfZk18ZD"><span data-page-node-id="vNUZZRcwlNSrfozPr5XHDw" class="pill"><!--pnid:f7U7fmeSJaXwfY5hyC2ZYp-->1:2 达标</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!--pnid:gkC2DarEEV8D17mCt4xRs7--><!-- 4 -->
+      <section data-page-node-id="VTrbtF2Z7XrU0QVMWvYqWw" id="s4" style="--a:#6FDCB2; --b:#2FA878">
+        <h2 data-page-node-id="rS4d4MvIsXvEIxQ7472X7w"><span data-page-node-id="ohEcX6eP135ejdbTuPzVtL" class="num"><!--pnid:jIzpszNkkKcrMB0ME3iKjn-->04</span><!--pnid:zL0Tr4YCYO3sje3se66kDL-->交互规格</h2>
+
+        <h3 data-page-node-id="n26ItPbx9STppoJK9jVDzw" id="s4-1"><!--pnid:lWwZvv8zHK40qL2zkRdMhc-->4.1 键盘</h3>
+        <div data-page-node-id="VRSWOpwceugutpwMkukxJU" class="tw">
+          <table data-page-node-id="SGouak5x8q2FMY1SocNpee">
+            <thead data-page-node-id="tPtSwcRF8OO3ZORFIAm7aD"><tr data-page-node-id="fwQe10Oh1taglVVA1mW5Mg"><th data-page-node-id="StDoEljTC4LVaPeglgs63Y" style="width:26%"><!--pnid:ytMvpwPAxrpmA48KqAj9Ts-->按键</th><th data-page-node-id="vFW0bBbPN78pkJeDmm8CFx"><!--pnid:3vZ12KHMyXUKQfJb8RIgK4-->功能</th></tr></thead>
+            <tbody data-page-node-id="6oQVzItyNBGNUvR0H0TPjP">
+              <tr data-page-node-id="xxZBMkd3anysHTTRawaYSh"><td data-page-node-id="dv5wJojeQGkb4uQO9q5TKH"><!--pnid:JegR8n8ubbAxJAKFU1ccqY-->← / →</td><td data-page-node-id="8lzqmw6mR01rXW4FkkkAa4"><!--pnid:OzAbdrHZf0KJ9r1cWuz8ax-->左移 / 右移（支持长按连发）</td></tr>
+              <tr data-page-node-id="GLz0kjYS8iqH5bTUeZsQUd"><td data-page-node-id="tz3u21fTRqhg9rRIM7CAmY"><!--pnid:vuMS9lXH9sfwuwkBYZiIRw-->↓</td><td data-page-node-id="k17tyNErqgzbc3r8KSbFKP"><!--pnid:78v3QP0WkGwpc9inInMfV8-->软降（每格 +1 分）</td></tr>
+              <tr data-page-node-id="BrFqLr45OpnydUIMzKh5Il"><td data-page-node-id="k92k4202vdbP8eOqL5BsAm"><!--pnid:znbPMGtrdGPPZSvCSK4YjP-->↑ / X</td><td data-page-node-id="g41f8z2GHE624UVPvHSn3q"><!--pnid:9FSriTyA1nbr7rIUkOkfk9-->顺时针旋转</td></tr>
+              <tr data-page-node-id="0k99sGznmhFrXdbXy3vuBZ"><td data-page-node-id="qL4D0OelyttTFMwRrqDe3G"><!--pnid:oaS3TIOaEj0wmSlepiyafp-->Z / Ctrl</td><td data-page-node-id="U34LVcLahboeREChkZVeYE"><!--pnid:HVVIAa2GwhFROjlCtNADb7-->逆时针旋转</td></tr>
+              <tr data-page-node-id="1fiPUZOw3Xvcy0X9ds5OS1"><td data-page-node-id="wWo23iOuXdWrUDp53GMO2c"><!--pnid:wnVcA6sCEdYMo3dzf2jSbI-->空格</td><td data-page-node-id="UNKjjttaVU8txQsh8IKjwa"><!--pnid:i0xQzt7UP1Q3iFp6N5PDRA-->硬降（每格 +2 分）</td></tr>
+              <tr data-page-node-id="0YBlgjYmpXQiiGdBFQpTIn"><td data-page-node-id="qBSyhq18TSjuA5pS1or4Ac"><!--pnid:RwBSEetQnoXwTHj6Sr1Lxk-->P / Esc</td><td data-page-node-id="9ceFBcDPR97LxgIbBStiJK"><!--pnid:87psusXtk1TWS2gp4u6ojq-->暂停 / 继续</td></tr>
+              <tr data-page-node-id="zKCOLYBMa3NfqX8rAjDSpU"><td data-page-node-id="TCPAFgvtpf9qI0knCG0sgH"><!--pnid:u5TwptJXNDXCFixXhP0w7w-->S</td><td data-page-node-id="M0VJyRQxQQUb1mzpzeqyEk"><!--pnid:Jg79urjGNUOj8aN9CMgpzx-->静音开关</td></tr>
+              <tr data-page-node-id="l9jYrfiwS0BfnGeVsgPuFB"><td data-page-node-id="jrpBPc2EVMGWOhOjLFMYbR"><!--pnid:ZvtGT69oTqTCfECQWsvxUq-->R</td><td data-page-node-id="6JmdXJnG9qBM8xVeINy7QJ"><!--pnid:RMBmo2uTmsZYDEYQ8R0UNX-->重开</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="l0AUcKk944ZJKuMqeLaAas" id="s4-2"><!--pnid:RjBVikst82VL3FpfunVR6Q-->4.2 触控</h3>
+        <div data-page-node-id="TL76Ux7kRdLIVLaRzMElMs" class="tw">
+          <table data-page-node-id="Y24N9gUWbucGb5r1S1zS8U">
+            <thead data-page-node-id="Tlw4Bw8j5S5eKs5ruiwPR8"><tr data-page-node-id="nMHhJdUMjrtjarn8mFdB2u"><th data-page-node-id="8IrD80tmFI10aeHyw4PM67" style="width:30%"><!--pnid:Ws4Mjemxlvko9dVJRD4vK6-->按钮</th><th data-page-node-id="wKAj1CLkY1tI8qWcSD1ZtW"><!--pnid:U1g6PfJZNiFTRLaoDXPV6l-->行为</th></tr></thead>
+            <tbody data-page-node-id="w2j7305xqMZs5F3kuD3ctc">
+              <tr data-page-node-id="vnIkuglG2O7Ektq8AZnKVJ"><td data-page-node-id="qhPc9t9Lm843ASXfh3YJkh"><!--pnid:GDLbl91v0y46B0GVpUvbaj-->旋转 / 左 / 右 / 下</td><td data-page-node-id="XUWeq47E3QoEaGR15JjG5g"><!--pnid:1D4cAi7skT44D5fvuv5Lfy-->点按即动；左/右/下支持按住连发</td></tr>
+              <tr data-page-node-id="BKaW0JcOasn4JRYJTSfvqb"><td data-page-node-id="BosmMgKgqVMPfTnWQpD2PD"><!--pnid:4mpmjKADAFDfSBcCJNR49k-->掉落</td><td data-page-node-id="BnWwWSuubu436ZfHF9vuJG"><!--pnid:TeXQ8lgENX1jq4ONWtpzD3-->点按直接落底</td></tr>
+              <tr data-page-node-id="iIJ7dmxZHkaHuLc3MqVqC2"><td data-page-node-id="tQJa3v8wbfU8yPyCSIZpXt"><!--pnid:SpNX5xpxfyY7DPcBpyDbiB-->暂停 / 音效 / 重玩</td><td data-page-node-id="ALTHcI7AkBZ2wKZ2KJ24UU"><!--pnid:jH2jXoVu9kNmSuY6BnwH6k-->单击；音效按钮切换静音（仅当前会话，刷新恢复有声）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="YWGXUTj7YPM1cGySjBAZ09" id="s4-3"><!--pnid:Ec6UUdbW3yIhkbaGUXvivq-->4.3 手感参数</h3>
+        <div data-page-node-id="VUXP2Qr28nWS9FkQdd227R" class="tw">
+          <table data-page-node-id="WpydyYmqVHwzMiUTezaqlE">
+            <thead data-page-node-id="PBfTqygckfZP5VHsK8eTVY"><tr data-page-node-id="E826t1oqxuD5RnOj5iQPro"><th data-page-node-id="89sFJdbQ1QZxNnJOR3cK4Y" style="width:24%"><!--pnid:nvsiB0SV2xEyj6Hxt7mrTn-->参数</th><th data-page-node-id="B2lqA615DR7R07jLX2bDqX" style="width:20%"><!--pnid:rupUUIPFPwfi53AM7wN4qO-->值</th><th data-page-node-id="luOprssXpMATV40Duiu7PX"><!--pnid:U9YRbQJ4oGIFOOseqcSfNw-->说明</th></tr></thead>
+            <tbody data-page-node-id="aB7Kz8w8CF8RUWhejU6P7i">
+              <tr data-page-node-id="buLDLPT3YSUa4nzVyCtnNa"><td data-page-node-id="n8FnE4ylQBCFIfQGwYC4XN"><!--pnid:uvjPli7k2sgaIKXKi2fN0C-->DAS</td><td data-page-node-id="OsxQYJ2TRGTmM5H8CpBczB"><!--pnid:rYaFKJuJzSDI8fBg0kgv6e-->150 ms</td><td data-page-node-id="R19nYyT4PK22caqlnGPw48"><!--pnid:vx1QTyyExHmoWrd6BVCjlS-->长按后开始连发的延迟</td></tr>
+              <tr data-page-node-id="F1kDK8z1dv0viziOFPiKEE"><td data-page-node-id="lBIZTS1LBizcDSEiynmJsm"><!--pnid:Slfgn3Vd8D1i8AIcJ5ZB4b-->ARR</td><td data-page-node-id="a2iOIpi5tbfCeqmuUgg5N8"><!--pnid:yB4jcxY7DV14xq9yG2rOqe-->38 ms</td><td data-page-node-id="tvT5hevH5XDOgHAZBBkMvT"><!--pnid:PObxvZi3YsgOr0nr8ft65f-->连发间隔</td></tr>
+              <tr data-page-node-id="s76ANRS4gWINBfFfRQEDwX"><td data-page-node-id="2QheIMMvvsi115DtR8Exa1"><!--pnid:xlbKZyp06YWUbaVkpYtRMf-->锁定延迟</td><td data-page-node-id="gvB9qYzRacLnTlE7K3MWBN"><!--pnid:WSQh7BnYM72yR21lAPZ5zc-->480 ms</td><td data-page-node-id="6QXWiyJe4bLFALW8cb3NKg"><!--pnid:QNiyZ3r79yGv8R0lAhGnvF-->落地后仍可微调的时间</td></tr>
+              <tr data-page-node-id="5Ip7CZkLgSDw1rgFVvfdLq"><td data-page-node-id="MmyuKeW3hx0gj1lhbUHJUA"><!--pnid:FlrSi3jPOkilyh0jO3gpIh-->锁定重置上限</td><td data-page-node-id="nhQRXhZ6KrSNSoo0KdAMuG"><!--pnid:hMshkeLOr5DIqw4G1WPAbs-->15 次</td><td data-page-node-id="ky8htyQJS1liKzUPSuTgfA"><!--pnid:UWXG2wx7fuxP9sy7VDIORW-->每次成功移动/旋转重置计时</td></tr>
+              <tr data-page-node-id="1iaVvQOONu6lHXRMAEddof"><td data-page-node-id="NBV4h9bxx18gjYKxRpeXwM"><!--pnid:g2TvNWZpywYPrkw5DFH4dI-->消行动画</td><td data-page-node-id="qsjblHTD4KKvGx3rybzW1t"><!--pnid:NOAq9TssYGBxqNaMxeHkvS-->240 ms</td><td data-page-node-id="q3qY0ET14T2dRRaypljVRL"><!--pnid:Z2WUxbZUY03uKEKjDl7AjB-->白闪 + 粒子</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="TJFEke3RJyijSoU8rfNZ9f" id="s4-4"><!--pnid:H4QBouvNLqrqHqwm9760e9-->4.4 旋转系统</h3>
+        <div data-page-node-id="er6dgCqnzkO0hEWBKpOfZ0" class="tw">
+          <table data-page-node-id="zBwwBG8cPnIhiPdY6PZzAO">
+            <thead data-page-node-id="HTLMRtW0OeRnloUcknmZJf"><tr data-page-node-id="26PC0zvDCaK5447DvXSd7w"><th data-page-node-id="3HIASxXEbSGr8FJDNrF2oy" style="width:22%"><!--pnid:iajZbJQzDRxOkJjuwWUCRj-->项目</th><th data-page-node-id="FLtA8MhLdHq5BObhnwPmx5"><!--pnid:exdioBgOk0qj0PrBK4dGPz-->规则</th></tr></thead>
+            <tbody data-page-node-id="ZeY6CsHALOeQC31d0uyDzd">
+              <tr data-page-node-id="kbXIm3zDj8VuXTwxlI7NeR"><td data-page-node-id="Ewkki0BdyXdolkTOLmef9A"><!--pnid:TNNQJStKEOq91WvA9Utd84-->旋转标准</td><td data-page-node-id="xpuiqLanQrOKgIUQhyHBwh"><!--pnid:YqvFkEvJamlywJAfovyhQY-->SRS 标准旋转 + 踢墙表（I 块单独一张，JLSTZ 共用一张）</td></tr>
+              <tr data-page-node-id="8Y0HmV25hTfH1pA4jxFzIX"><td data-page-node-id="JmBAFogYXE4cs8QkzWbdbr"><!--pnid:MnJLPb8gqrbA3BqLe2LeUx-->踢墙组数</td><td data-page-node-id="M0cg0yuBoogvsJsvpWY2LW"><!--pnid:zaODgWmEge3QDQck9G6wXL-->顺时针 / 逆时针各有 5 组踢墙偏移</td></tr>
+              <tr data-page-node-id="LUh6llTxNifOnqNC73wPCw"><td data-page-node-id="AI6CEPcYpJF37ynKxv8YhE"><!--pnid:49tHY1EI4mrv7TqhnSe9wM-->T-Spin 判定</td><td data-page-node-id="b0jhzNnGSriHCUxPHkHdP8"><!--pnid:DHL46brqvvDY34LDMTjMqU-->最后一步为旋转，且 T 块四角有 3 个及以上被占</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!--pnid:Ax8dpXW4MmKddScML8aD0X--><!-- 5 -->
+      <section data-page-node-id="2HYe92UoWHXs9TABM1UMqX" id="s5" style="--a:#FFC76B; --b:#F0913A">
+        <h2 data-page-node-id="0AOUcOdM70AI3AGBXZSTtn"><span data-page-node-id="5AIJBH5jtohdBgR5TgDmVz" class="num"><!--pnid:6VUWUtmpS1gCWjez7KDkdg-->05</span><!--pnid:L78CK8LJJjg5USFnx5ajJK-->玩法与计分</h2>
+
+        <h3 data-page-node-id="lt7iDbcGNP9c96U3muLppL"><!--pnid:7XO4nf2XEWbLEjtX6ssmNB-->5.1 得分</h3>
+        <div data-page-node-id="o6MH9ErQD8GMYRP7RB5bLR" class="tw">
+          <table data-page-node-id="1LXhqcF1Y1FBfx5RISthCG">
+            <thead data-page-node-id="7v2jYk4EfztlQQQtgv8rez"><tr data-page-node-id="zAwLrKFnW3Aq9X5SzoB9uR"><th data-page-node-id="uQEb4mSlZlzy5VpG1FuuqN" style="width:38%"><!--pnid:utYPUOi7dDpdEAhQZreXwL-->事件</th><th data-page-node-id="ZveR5hFHNim71HZLjf4qsS"><!--pnid:x39vrk34xmlkru0ZclFiVE-->得分（× 当前等级）</th></tr></thead>
+            <tbody data-page-node-id="Cspj5QCd2AJtgiRtaIqVuW">
+              <tr data-page-node-id="r4I5e8cEAYnLcAVWVNes01"><td data-page-node-id="7mKpgfad8Uqk7Odfm0UjKD"><!--pnid:wWOec46IZYB7xskjWdp742-->单行消除</td><td data-page-node-id="WrYdNNBQdsGuDjgh9cdOp2"><!--pnid:ILNurieoe6TWoI3giscQt2-->100</td></tr>
+              <tr data-page-node-id="m7kdnsWq0FZ4Nllq6EK9nJ"><td data-page-node-id="hk2q6B9OZblAwLapGiZrfD"><!--pnid:gS8Acq7Ioz15IwvSiYfsAV-->双行消除</td><td data-page-node-id="7nPWS4DMVa1hHOv3z6rCll"><!--pnid:T9dH0fA4wZN5O6g0jM2HYL-->300</td></tr>
+              <tr data-page-node-id="eNjnoxwzUIEYURsruK1LqB"><td data-page-node-id="WahoyDDFriJb4H7577NZDU"><!--pnid:h1JHsdaRJkGmSvbWDlLyXv-->三行消除</td><td data-page-node-id="MwAVSOgWhIgjBLWevA6l9o"><!--pnid:01lk1EQ8DyDrDTnCi7RCNb-->500</td></tr>
+              <tr data-page-node-id="COeZCtyIzc971pd1125n5P"><td data-page-node-id="vPVvw15uQXfjCZ0jH7mY8q"><!--pnid:QlYDxNSUvI5ZO2Uvggi2jU-->四行消除</td><td data-page-node-id="1KQ2ngZZLwUulvEMMFFm9s"><!--pnid:2LNq0hM3ssbLuHm7W7qeYq-->800</td></tr>
+              <tr data-page-node-id="mJrsYbDebynoUMld7vFCVh"><td data-page-node-id="IlV0Y0ZgifLadqoJtha1Ue"><!--pnid:JU2uDQ5cHiXRjgM3x4DUco-->T-Spin 单行</td><td data-page-node-id="vbi59VzXPm9oiUdSqYSsG2"><!--pnid:iN0cXEDA9z0LN5LMwHVPfC-->800</td></tr>
+              <tr data-page-node-id="ySe3EmF76De0GQTisDlNrx"><td data-page-node-id="fAopgqj8HmDuofw0BQqMME"><!--pnid:UDu9HWfCye9zP3XUnJcf7P-->T-Spin 双行</td><td data-page-node-id="5UxTgWKYJKjupVcfZVN2L9"><!--pnid:nV1WTU5abpmChJfuZKz3gg-->1200</td></tr>
+              <tr data-page-node-id="dCm8xPWablJaPgxzkPYM1b"><td data-page-node-id="RRP9gsUiIKHw1ixl9iOKab"><!--pnid:hIZTxB7CycaLHGm3TXvrfb-->T-Spin 三行</td><td data-page-node-id="AT88Hz5I50BEoDfYrr5yv9"><!--pnid:w2HjbD8JzeQZOEE1ZYPihC-->1600</td></tr>
+              <tr data-page-node-id="1FzxJGKFG7IukDnwusGt1T"><td data-page-node-id="XaghsueU26dPAp0EYDiLXk"><!--pnid:4bXPPpfRNIqwopHYYX6eYB-->软降</td><td data-page-node-id="T0IoVxswOvXzoSD96qvZSH"><!--pnid:f5LDqmaAXjfDfCo4RT3etm-->+1 / 格</td></tr>
+              <tr data-page-node-id="XF7GfRBPD0yJUu51mAv44B"><td data-page-node-id="mPwZ5CFy8dUVZ08DpgiT34"><!--pnid:TV7ttP8ILfBEDt0HKHMklh-->硬降</td><td data-page-node-id="9T3YsR2qVs6GJ4f9EI6cVF"><!--pnid:KbOGLWRLodupdjqnxSK0MN-->+2 / 格</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 data-page-node-id="ZrKrSWXR8EapOiZghG3i6o"><!--pnid:uCz9d0OjoZUp8mRZ0PlDpe-->5.2 等级与速度</h3>
+        <div data-page-node-id="ff07okDBvLN7rInNGNIdWS" class="tw">
+          <table data-page-node-id="OZEDts96TfaXQkZIRapUpC">
+            <thead data-page-node-id="n2jzAlFDzqit8I7YfsXR3w"><tr data-page-node-id="CwpSe4QFOik1fSsKPh9rKw"><th data-page-node-id="GpnWufBrAnCoLWvavWy61S" style="width:24%"><!--pnid:TfI8mphnSzHXUtAGejyMhv-->项目</th><th data-page-node-id="z5GdIHg5mcSquzsaWRwPmR"><!--pnid:GCiuhT8irVtXOb9NgidFMZ-->规格</th></tr></thead>
+            <tbody data-page-node-id="mrce3YSf9LPSD9VFg6PgwE">
+              <tr data-page-node-id="XETIwecgRdTkI61IrnQeH5"><td data-page-node-id="mvWd42KSGy5lsQOsgcIIRp"><!--pnid:Qe2Dh9AWFfbtM7zn7XGdMP-->升级条件</td><td data-page-node-id="YaGMn8JwsiDlAWC2uFOgmS"><!--pnid:yOSgHGWEC2UBMSdoCm1MLj-->每消除 10 行升 1 级</td></tr>
+              <tr data-page-node-id="GyHwDj0ZsvBRKiTVftteNM"><td data-page-node-id="Lb4q4fhUB7nLQ3u0EgEqSO"><!--pnid:yEATdT9c6PHpHSRPxlL6Wq-->下落间隔</td><td data-page-node-id="IdsAO82xoRkPnhczoQrDuc"><code data-page-node-id="7MBLOK5vYE3JQ66YD0FyGt" data-pnid-children="9E5x9tkIZAgno1hdTEC3nn">max(60, round(850 × 0.845^(等级−1)))</code><!--pnid:SFvI6Wsn3Med9MpYnaEAZE--> ms</td></tr>
+              <tr data-page-node-id="z3y0IUV9PFmUz9fZhWqBZs"><td data-page-node-id="TdZ51CwBSycoRb0R8yw8ki"><!--pnid:MajXrV2tsjTNdZrMJ5jl2y-->随机算法</td><td data-page-node-id="PvrsoVYtJkgxzFCIyf4T9s"><!--pnid:PSJ7wDVVTv1kJ7g3zPXiwA-->7-bag（每 7 个方块为一轮洗牌，保证不长时间缺某一种）</td></tr>
+              <tr data-page-node-id="rUfGGQRDbotSB8MpoTzjQK"><td data-page-node-id="uzXtuH0zwqYvGmSuQMQnNK"><!--pnid:TPBbRDUdWrF7I2jCFUiRwr-->预览</td><td data-page-node-id="cN91mjVWP4h292FybyTtkc"><!--pnid:TxVOQxN1xsGkfizKE5F7DP-->右侧显示下一个方块；无落点虚影</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!--pnid:Z8o7ESAtn7IX0WsPIes0yO--><!-- 6 -->
+      <section data-page-node-id="OQhF7jpfzoNSqlshfn29EO" id="s6" style="--a:#63D3F0; --b:#3A9FD0">
+        <h2 data-page-node-id="bLnAiu9XCZNNqEb48oUrNM"><span data-page-node-id="1Xt1jMT2Rd62qwhnhgLaKX" class="num"><!--pnid:ftfZ2npYuJX338tlPMKwFN-->06</span><!--pnid:KbVBDhNAGcuj2mF1QqoA04-->音效规格</h2>
+        <p data-page-node-id="1C8roIcIm04txtWgOdZPtz"><!--pnid:qMGRvMlxeTs913mcbs7EA2-->全部由 Web Audio 实时合成，主增益 ×7.0，后接压限器防爆音；低于 520Hz 的音额外叠加一层高八度泛音（手机外放可听）。</p>
+        <div data-page-node-id="RQG72yQaEO7d1q3AFGuZCe" class="tw">
+          <table data-page-node-id="a6Q4WYdUIfOfYU8OZ6nNuF">
+            <thead data-page-node-id="5flTXHM3e9crSSWCzjqQWV"><tr data-page-node-id="YaA8s1ZTkh8cvRYAN9uHMm"><th data-page-node-id="CCtBXZXEvjTfbHmzR0LNfD"><!--pnid:PquO3R5uYoBZ2JAkVnUMaM-->事件</th><th data-page-node-id="cDMg346RnM8qYDVbPhHIpu"><!--pnid:j7wbJfdKPIP18rLcF5TuRF-->波形</th><th data-page-node-id="rxAokw33eBk5XIHdfceWw5"><!--pnid:rYat2jr9IJyq92Q5jompPK-->频率 (Hz)</th><th data-page-node-id="ajs9JiDo5pP5ZLs4tQrVmW" style="width:96px"><!--pnid:Jufj7uG5z6oBOld3nyL0Md-->时长 (s)</th><th data-page-node-id="THgAk1KOx38x7iWxrl7TTU" style="width:96px"><!--pnid:k9yYegHUyyVu6ndWoMSkUi-->单音增益</th></tr></thead>
+            <tbody data-page-node-id="5b1kxfP1T9mQFXNAtGz8ZL">
+              <tr data-page-node-id="UqdX2wrOdlAKGRmg8Mutsd"><td data-page-node-id="zw71Q7sFSyrSQi67og0bfS"><!--pnid:nDUpPgsYE4jeH64AC3poPq-->左移</td><td data-page-node-id="00ddgu9xzQHhLpCfRFxmXS"><code data-page-node-id="kuVNXiXFZVrdx6q9AzezHg" data-pnid-children="9zUqQIjzeKm0NqvDOzpINP">triangle</code></td><td data-page-node-id="7SaqmFgupf98ei2BoT5WtN"><!--pnid:uRr9Jd3oltZWp463W2D2xL-->392</td><td data-page-node-id="I3wnEpQKslbjQ4bsgC0d38"><!--pnid:jlhCPntBL56bwOw1uegRBP-->0.032</td><td data-page-node-id="0qnQVx6cMql8vbTe4luPDc"><!--pnid:jsEiOnpkPE4XWt6ONqeIHL-->0.011</td></tr>
+              <tr data-page-node-id="H2mAmTnOXGTMTOFNkHe4da"><td data-page-node-id="KNeFBQn6kfG2sKzIWB1eYL"><!--pnid:CZJCpt1ci9UILRSpdrynGq-->右移</td><td data-page-node-id="T2UBPSjibjinxX8gziZS5p"><code data-page-node-id="BPUbvJPkpbhpKzq12BJFP7" data-pnid-children="GKUbx8JYGOABUeHXCs5O5h">triangle</code></td><td data-page-node-id="RbgElGYQb2TOYjlBiGn1eM"><!--pnid:fmbQiYmLhvnkoHogyvdDrx-->523</td><td data-page-node-id="x4XST04FYXVGm0PFid8uMW"><!--pnid:H0eTTm7PlVPf8Qq0c3VBBl-->0.032</td><td data-page-node-id="JhaD4IMlIka6qGKnFjzsRT"><!--pnid:l8rBIM9pBlHkpiYbvE6SMC-->0.011</td></tr>
+              <tr data-page-node-id="Y09mL7G7gxw0KCGr6d1GX4"><td data-page-node-id="uBzItwLm2JZrj1akPTqoul"><!--pnid:u4MSj3coRqQADfF2iLVNQJ-->下移</td><td data-page-node-id="cvs4xY6YirUTPsysDYdA9D"><code data-page-node-id="QahGEh9hz1KSzDbMEB1FPn" data-pnid-children="1llrnoelEq13EQMjGwxXEk">triangle</code></td><td data-page-node-id="9WJTDxtqWV4Q0HaMdhrowX"><!--pnid:spoKuJTOCKfciIKepH2pwu-->294</td><td data-page-node-id="YNvMWl70q3k0FMJDFccnuE"><!--pnid:xwbSS8aAZDhNr8hWnVKxr8-->0.032</td><td data-page-node-id="V9H28Y5z1Xyedd0ZYgmHSs"><!--pnid:YFPcmdTUe10FXIyCUjSlcy-->0.011</td></tr>
+              <tr data-page-node-id="IjY8lVWdeUxZ3lWx8F09Dy"><td data-page-node-id="mBt0joqpmUG9Qq6IIZedbg"><!--pnid:zsi3D2lmGTP5HYwyYKnr6h-->旋转</td><td data-page-node-id="B0fyhENEAjU83X54E3nPRp"><code data-page-node-id="7GdAAigQkci1QpTWnVPfx4" data-pnid-children="Dp3qRNTLDQ4p4PTDQ8cqKL">triangle</code></td><td data-page-node-id="6Jm3qUu7kvDemDkncV4GTb"><!--pnid:Q6FGXXqU9kYjAaoI5Qr61m-->780</td><td data-page-node-id="4zgexXUiSup8BzR1n2mXxj"><!--pnid:oT3NOTkgVdIag1GUCyx8VY-->0.050</td><td data-page-node-id="ikc4US0hj7pRYZ4YeOwOgd"><!--pnid:V6srGYPGV1vxkmfGIJwgtK-->0.022</td></tr>
+              <tr data-page-node-id="asf3KOMCkP46jPNvStTSRr"><td data-page-node-id="DC576najThW0m31tIJSR5L"><!--pnid:CT4N7bntWsMio7SsEpB4TW-->硬降</td><td data-page-node-id="LB7QhoJLP2SP3JcStzNCDl"><code data-page-node-id="rE2uymGHNydFclyGy2Tvfa" data-pnid-children="tkqEmDBzL7Rh6C1KOnQMIL">triangle</code></td><td data-page-node-id="9UieVZ77AL9PI8WhaR2dQx"><!--pnid:VvJjoVAmRkfqytmZylNiwf-->220 → 138</td><td data-page-node-id="eEK1a7iu3i1sT6dV1BgmpW"><!--pnid:8Uke68jKjOwcOuOhVgXnls-->0.090</td><td data-page-node-id="ZgygowzEV7hNT2fafoD4KM"><!--pnid:RvZkW8LhTVMyIcOZ1nnOaO-->0.028</td></tr>
+              <tr data-page-node-id="XYXU4vgw1d2gmeXnKqfm3X"><td data-page-node-id="asmMsDaazd1bnkvBxZ0Qjk"><!--pnid:IRq1XTEzvtJpsCXL5k1Uh3-->落地（未消行）</td><td data-page-node-id="6NGcOiVBHKBwAnYgpot8ZI"><code data-page-node-id="uMS5LyQaSAdXG9D1KmyX1s" data-pnid-children="KwwQYWC2JH57gN7wlZpKlO">triangle</code></td><td data-page-node-id="qTIzi3GBmN93buvXY1XKwO"><!--pnid:1mwQVXmmhwzkUFwbrI0y6I-->200</td><td data-page-node-id="22hSLS6gp9VLP9IPPvmrG6"><!--pnid:SkIva62JioVafIaypsIwiB-->0.040</td><td data-page-node-id="rUmll2BuISgvIsmrv8nyfa"><!--pnid:w634JGKtWAULaR9QUrKYZk-->0.018</td></tr>
+              <tr data-page-node-id="zJttxc3wAiMQs5T0052H4Y"><td data-page-node-id="FoZarQBqDgLsR2m5dOBT1P"><!--pnid:OPTnvEddgxFAAa6PT4HySc-->消行（1–3 行）</td><td data-page-node-id="WS6PqYXHoyxIWJG957v4hN"><code data-page-node-id="UWLwVurdv4sg3UL9Nk6Fqd" data-pnid-children="KctRje6kb0yC7zN3U8u51l">sine</code></td><td data-page-node-id="SfRD8uOLpEcxBop1w1Kv6P"><!--pnid:Sjbbt1KWEksZV2xVw7QU1P-->659 → 988</td><td data-page-node-id="4aLOrqtIaFTe0HrDfNijzu"><!--pnid:nugMMEzNFiRn7IF7ye0gHv-->0.090</td><td data-page-node-id="vxNLjVA7GnoYRRfb73z2yq"><!--pnid:Za1idL1jI996EBqJyyYxZm-->0.036</td></tr>
+              <tr data-page-node-id="fEVeSX6NumBSjEXcVnCV46"><td data-page-node-id="QEodU0Nx5oHPnjQ5wsYcqf"><!--pnid:BNoyhvQ7l2POX3Qwc0qmMT-->消行（4 行）</td><td data-page-node-id="eg8wpq7NGqqcfNq4FBPvZU"><code data-page-node-id="D2QdZbs8KDoL4H4LWhdQ49" data-pnid-children="4ZjeQCb1cYpdDlBVeG51fw">sine</code></td><td data-page-node-id="LzTEdafBUAUMfF04IHGX9P"><!--pnid:cRvNFgNJp1FUr1EZefCaj1-->659 → 784 → 988 → 1319</td><td data-page-node-id="NAMHyTITuwMXv6GC93zsVX"><!--pnid:lBYP48RtMzJm9SNYtRiUFC-->0.110</td><td data-page-node-id="tDpPC7Hakr1bw5Coffbn7L"><!--pnid:ilqbwxNs8mIFpSucfc1XAU-->0.045</td></tr>
+              <tr data-page-node-id="pPZ9IqC1yvvwzH9JuHH11F"><td data-page-node-id="buRG2lrfYopymGu7lz13dc"><!--pnid:apDffxQwmuQp4YPgHsbY7o-->游戏结束</td><td data-page-node-id="Xl8B1HK00vEgmPq5dXFpCC"><code data-page-node-id="Ma5M2B9tttxMPe1Krt2H82" data-pnid-children="Non9URezlG0CVlz7B0MRpH">sine</code></td><td data-page-node-id="x3FsHWBCFTdR8LgUOPImIL"><!--pnid:x8tIodL03UYl82u1EfbeUT-->523 → 440 → 349 → 262</td><td data-page-node-id="d5xHExyjOJpkwlTEGNsW08"><!--pnid:XfZK2IS2eWjUTKaCZZ2otb-->0.140</td><td data-page-node-id="KzTsoT2mReBwpuABqfgGvM"><!--pnid:wyyXsQC0GccEvhUucWZEDk-->0.032</td></tr>
+              <tr data-page-node-id="pVTEQVFCS4tvTSiMuVQZqg"><td data-page-node-id="03pXZkyIATdQ0LxXxMqXEu"><!--pnid:uclVi9yl9XjjdLL3Tgl71G-->音效开启确认</td><td data-page-node-id="imMlAOaeCcf4S4iIBHukhU"><code data-page-node-id="wRk0GG8wirJY7vAVf3GPTR" data-pnid-children="nmBSE97zXNUVT6nz3ykym5">sine</code></td><td data-page-node-id="I1LLwomtsZKSmGgRr2IXco"><!--pnid:4kDZtAhKFk56EHzKZCHUeY-->784 → 1046</td><td data-page-node-id="dF8YmLbZthYZxHiUYWnmT1"><!--pnid:7NsdjGAgs2lEv9at3mnsxH-->0.080</td><td data-page-node-id="rSiPWlXHBdP09nRX51VZqG"><!--pnid:v9vhehH3NNqxi0izidItsI-->0.050</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div data-page-node-id="uXi0mfUTXpYS39z6eX3ZSM" class="note"><!--pnid:7QtxHJHTfiSWyMdRku7KYm-->移动类音效节流：55–62ms 内只响一次，避免长按连发变成噪音。</div>
+      </section>
+
+      <!--pnid:p0jDn5uImUNTCIgpsDaT5a--><!-- 7 -->
+      <section data-page-node-id="ft8vOW38K3uj2CfvbsWCh6" id="s7" style="--a:#FF9FB8; --b:#E4597F">
+        <h2 data-page-node-id="F0ZwteakPgaIrJo4wHCGuH"><span data-page-node-id="3CtMvL5mzBg2KAS5t3t32O" class="num"><!--pnid:xcbV1iDNMjLFLyL66D0q7n-->07</span><!--pnid:oyYxwfVKkgfZMNxYmaYghL-->动效</h2>
+        <div data-page-node-id="RlUikRHPJEV3rB7oZ7AKG7" class="tw">
+          <table data-page-node-id="CDuJoYs8xLeWQpTwHzzXgL">
+            <thead data-page-node-id="dkzHR1dFt5zsrntVJGzAvI"><tr data-page-node-id="qGbEAxcv1AhTDutUdKP7t9"><th data-page-node-id="1hkTsnnT7woORwhOXwEwup" style="width:24%"><!--pnid:Fzahej0UbJBoqrtQGV1h3j-->动效</th><th data-page-node-id="m7bVGOCEs19YPW8qp9TmMH"><!--pnid:sr20vYfTmTaQHljCnKS0Nw-->规格</th></tr></thead>
+            <tbody data-page-node-id="0mPASIwimc7gckmsEBsyFB">
+              <tr data-page-node-id="jbD7e7PMeHJ6cEfuMRKITt"><td data-page-node-id="YCM11ioPJcVGqMfFdpRncp"><!--pnid:anHCgkUaSPCvnQTTMp4F3R-->方块生成</td><td data-page-node-id="unzarZNHvg2kqFJgiejs7c"><!--pnid:h9vQBNBAbh0luW2gcKTfXl-->170ms 回弹缩放（0.78 → 1，easeOutBack）</td></tr>
+              <tr data-page-node-id="lmIh3lUvaktLSEH0ghX4Uf"><td data-page-node-id="ImfG2zGrb3BHzgOea6ILAq"><!--pnid:euTOF04yrUHXoDqlzqrb20-->硬降顿感</td><td data-page-node-id="IgobWFafZgZTDrcZwdZOBH"><!--pnid:mutuELBXplq6LaiSYww9Ei-->棋盘 190ms 轻微下压回弹</td></tr>
+              <tr data-page-node-id="SzAVfOSvQt474wbSvFZOnZ"><td data-page-node-id="PA3z9RY0n985Oa3BAmk6Rk"><!--pnid:zcGodLNShGu2dlKlaVbPDC-->消行</td><td data-page-node-id="omC8XOagcqVD7Lnk3WX0lC"><!--pnid:q9sOW6VAwiFQkocRLiutkL-->行内白/粉/蓝渐变闪光 240ms + 糖针粒子飞散</td></tr>
+              <tr data-page-node-id="nocXJ3dloieGvwyG1lWW1p"><td data-page-node-id="p0W0MEQ9etyAtbH4il1EWX"><!--pnid:1PMDWOgiwTUa8Udd7Z5to5-->按钮按下</td><td data-page-node-id="wvZv9vBD0EWn5PTcti8olC"><!--pnid:Kj444lpD8ilGhqhtos9Mkn-->下沉 3px、缩放 0.97、内阴影加深</td></tr>
+              <tr data-page-node-id="DPoivEKqx07aJngdDL0JV5"><td data-page-node-id="2SNhCurihvnHUEiRqbu9zn"><!--pnid:mV5qbixYbRB0o6pDLx40Wb-->糖果漂浮</td><td data-page-node-id="YtqQfc2kq7SBZXQk1aDslP"><!--pnid:pz22Nmk0hwHS2SbXK6FCqH-->11–15s 循环，上下 26px + 旋转 14°</td></tr>
+              <tr data-page-node-id="kwSS0Fudcpo6eO8jTXmygw"><td data-page-node-id="0croX3RyrTrOMLghhOBKQL"><!--pnid:4gXCNorU3DLwyOBs50PbNV-->糖豆摆动</td><td data-page-node-id="d3GwREaVyxEweVxkuHhMzh"><!--pnid:nv3yRtlWPEApqmsyc8CAp6-->3.4s 循环，上下 5px、旋转 ±8°</td></tr>
+              <tr data-page-node-id="7iAjZHwOkA4QwDd5FkoK4Z"><td data-page-node-id="5pFcL2Qltm5KGwQKJkoZ4B"><!--pnid:naP69z7aNyCFN2Xlk8qUiH-->数字变化</td><td data-page-node-id="O2EQ0NAZ1U06qNrX1RyoXf"><!--pnid:0K8ngY3bvbPqFvwp6IRRJp-->LCD 残影上下两层，柔化过渡</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!--pnid:v5rf8pkoQTKZ6EIbxA4Acu--><!-- 8 -->
+      <section data-page-node-id="qGPkPh6o9ziAmJ0ylQxxlP" id="s8" style="--a:#9EB4F0; --b:#5B76D6">
+        <h2 data-page-node-id="UL3iZfD41ybnUPl5AUq2Uv"><span data-page-node-id="81wvdG4ZRpZvVJZqC5v9Y2" class="num"><!--pnid:R2yERn9baMCuP7zoSj324Q-->08</span><!--pnid:cIMlz3Rg4tM9TgFFYVHs3C-->代码结构</h2>
+        <div data-page-node-id="hm3mlSsad532BSZcesXr0O" class="tw">
+          <table data-page-node-id="j5IjXKXfbxRtraobcJD05W">
+            <thead data-page-node-id="Ud2c8qbGpMCtnwTB9z8lId"><tr data-page-node-id="jI76eBhDsmOxF2dIXuA7Os"><th data-page-node-id="sQWsvHju826EahKR4Eo2DO" style="width:20%"><!--pnid:N94LqPOXrnr1sdVSc3SNHM-->区块</th><th data-page-node-id="pVWIxSEYKMItrNMORJcC44"><!--pnid:7VsaQMdStlLytA062wtk8E-->说明</th></tr></thead>
+            <tbody data-page-node-id="lLxHHmZgE2uUzEZikNM5L5">
+              <tr data-page-node-id="pgpvNZZb64WkWfhdrAsnts"><td data-page-node-id="UJSmCcMrpJwoQrtSrcoGKB"><code data-page-node-id="CobzNrhTAmjtrvNkSHBjzn" data-pnid-children="YFAfF44QJp7olnULL9fKe2">&lt;style&gt;</code></td><td data-page-node-id="zPheIReXmrm6WVCwE9EM8G"><!--pnid:43Jm7zqFixKu4PxVYCLmGP-->全部样式，含 7 组媒体查询（900 / 861 / 820 / 640 / 600 / 560 / 480）</td></tr>
+              <tr data-page-node-id="cRxzIG1v8lKmcfJvOPPLTi"><td data-page-node-id="dOskCzqjUjcIP7gwFfAchy"><!--pnid:IQ9ecWoDJGLOXDzX68I7uM-->状态层</td><td data-page-node-id="yc90lu8KuvDPlOlHj1Oq1g"><code data-page-node-id="6TvzpGBBFSJOQC1aOmAS7X" data-pnid-children="FHYLkg0C9H8Ol8KBeoRHZN">board</code><!--pnid:AsrNIAkiYDjB2uBbWNGToM-->（22×10）、<code data-page-node-id="XTBxHh4Cb6pTh7VESkua4N" data-pnid-children="qlsg8LGCa46N9RqPo9eZSS">current</code><!--pnid:uZih3JChRMzQQGWb3ePKFj-->、<code data-page-node-id="x2qIpHWf81q6wC1c2sGC2G" data-pnid-children="KCOIQ0Ob6xazHSKeF0ZDFb">queue</code><!--pnid:nTNaRt6LyjRuDQcWu5hSjh-->、<code data-page-node-id="U3H3OIApPUZHF0oIECDPFe" data-pnid-children="g7gDeCRGPgH1ndpCA4AzKx">bag</code><!--pnid:IHgyGDOlqwYnWmtEHSU3cn-->、计分与计时器</td></tr>
+              <tr data-page-node-id="pmvr0ZnahVnfjs0MD9l07t"><td data-page-node-id="5DACqmh9RvRQfyh9q5oxeg"><!--pnid:FAQI5Lj67l6x0GNCtBqyUC-->绘制层</td><td data-page-node-id="ZmtKah1NOsLnH9lWhcVTQU"><code data-page-node-id="AvrNADnKUPPd10T4qG6GZX" data-pnid-children="cXLDGb8AVohF1OV5GJTWgH">blockImg()</code><!--pnid:EOaqoYmvIIcBTJ11Mh9hnX--> 离屏缓存果冻块；<code data-page-node-id="CUm6Zoud9jaT214vdvGEQG" data-pnid-children="eLibElEqMRt7rrh5xSjjwQ">buildBg()</code><!--pnid:yvwokn8Ma2inRSOiDawf8P--> 离屏缓存棋盘底纹；<code data-page-node-id="HBLdMF5GhgC82olm1ZIHno" data-pnid-children="3BIu3dyVzrOZkRX8Jr9qqM">draw()</code><!--pnid:YPgybgxB4vWOU1X8grspFk--> 主循环</td></tr>
+              <tr data-page-node-id="qvtCVP2EHrJXRJDYKPcTH9"><td data-page-node-id="4FCivbKznsS4pIw1pGc6tD"><!--pnid:o53t6HlALAvtvN4O9G4cdy-->逻辑层</td><td data-page-node-id="ljCAJLZAbg1TmPJxekhm42"><code data-page-node-id="pOi3LCqnzvuJZm3hbRm1C1" data-pnid-children="bEaomLpZvklY9GzpMCFEM4">collide</code><!--pnid:YgDvGgI9mkgNJe5wDP2r6d--> / <code data-page-node-id="VvrtLFzGxENUrSn021SQxo" data-pnid-children="iVh7ODW1JMosm8J3SUIx9c">rotate</code><!--pnid:ZYo6FuVm3yvMfIfaixfMR2--> / <code data-page-node-id="D6nsdoKX8kYuC7vojJuAkH" data-pnid-children="fjLpJ9f6lKpeBHcZxSjC1X">lockPiece</code><!--pnid:Qgp51ZCWvsOR0OqutAJr3l--> / <code data-page-node-id="6fnFJrd6qZzibZ7f6TA3hn" data-pnid-children="346AA2eHg2FLRAPWxIFWrd">checkTSpin</code><!--pnid:wO5OYUDdRkXzeJwbm1b2Ri--> / <code data-page-node-id="oSzG8TGCAJm9TRlPTRmZ1x" data-pnid-children="WC5npWHjfLzXdTEvTNcNgD">burstRows</code><!--pnid:R38TCZjDNUM7gG4nhSHZIO--> / <code data-page-node-id="aAduO2ru4YgXZo30OMUKWk" data-pnid-children="RlRgUjMJ9zVdTTFXt6mRLr">stepParticles</code></td></tr>
+              <tr data-page-node-id="UhqkexVlHkgOKr9WEGZnrY"><td data-page-node-id="kiNuEu6ixyUmL971wWAlFi"><!--pnid:2c9gSHNb1MqUHxBa5I3RkE-->输入层</td><td data-page-node-id="favpcHh67YbyZC30IksV3v"><!--pnid:MOXrhHhfXQgtaFezaILBhS-->键盘映射 + 触控按钮（<code data-page-node-id="wlAgNPkDIU6A4772dKjGTP" data-pnid-children="M4CYGfarzWskup0vLqfS6x">data-act</code><!--pnid:Q8EnbyT0fXy3EhMob1Wsb6-->）+ DAS/ARR 状态机</td></tr>
+              <tr data-page-node-id="jOPKMfKm4BMdp6ZFJa1vN4"><td data-page-node-id="l25NKIgz6InYGQgP3X6qz3"><!--pnid:nSHYpBidex9TYB5IaJxK6M-->音频层</td><td data-page-node-id="totaEUnmduxUCyleg9gN8x"><code data-page-node-id="YJ8YQQOKZxyPQyOqHfsUjQ" data-pnid-children="T786sqPn3bso6FNutzzNLN">audio()</code><!--pnid:AzQfKmAuDEp2CJ1YP65fE2--> 惰性创建 AudioContext，<code data-page-node-id="TjZcnyemf2abDOwQmlMhSH" data-pnid-children="DRaTcjOpLhHyz9NH0xFxtw">sfx(freqs, dur, type, gain)</code><!--pnid:L9NZHOSKG0JXx2utcq6B6Y--> 统一发声</td></tr>
+              <tr data-page-node-id="F0d19vDUW2zJv5IFGG1hBe"><td data-page-node-id="jDu0kqyEMNCOaTNWEpBU1s"><!--pnid:jIN76uaazhtNH1egEG19ze-->适配层</td><td data-page-node-id="jSSZc8nJtZSlRInEmYEmjD"><code data-page-node-id="ERQOOLkAFKMd2QDQBMnDDs" data-pnid-children="i7mkNa2384kkw09iJKX9ln">fitBoard()</code><!--pnid:PTi5rz48AA6CVbnQnNkF4E--> 双约束计算棋盘尺寸；<code data-page-node-id="04Ztbs3oeAslmUkcTXPeb6" data-pnid-children="ngk7in55DeFt9RVlhO4VKl">alignControls()</code><!--pnid:oGTyeR6KhykMF6BgdWiu4P--> 对齐控制区</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div data-page-node-id="iAoUK4G7BZ5CRBm8GNqG7f" class="note"><!--pnid:guJYK5cLDh5NdV2mH6tKXJ-->关键常量：<code data-page-node-id="ibqDzgsRQoeyXXF2fr3yAx" data-pnid-children="IoHpHJ8ppdAqtxTBWPt9H5">COLS=10</code><!--pnid:LUeBdwzzx2AkgU7SE3WpT5-->、<code data-page-node-id="pcpRBZH0HZNyYxAIInl90M" data-pnid-children="qY7PWGUvnTADx9HmqZh2NK">VISIBLE=20</code><!--pnid:mj5CDkMHGjDKVpP5crTjSQ-->、<code data-page-node-id="TQJ4KKNv4jsMtN4FGiMxUY" data-pnid-children="qmVTZcj2NJKEI9RfvEfv1l">HIDDEN=2</code><!--pnid:GaRO3llZYK60lBeOAIK0VB-->、<code data-page-node-id="LA0FhqUtFe3ymyWWdDtsqk" data-pnid-children="TqJT74vaq3zqmiXjNCtVW9">CELL=30</code><!--pnid:ud3Qu4zyqyYwwYE9rfXzyC-->、<code data-page-node-id="x1TNiEUdxCcOsGIUdea4Cc" data-pnid-children="tKrrVA6zNHo3c05vC9FrAO">DAS=150</code><!--pnid:BbXiq5yqUEifs3ZZb9fRh8-->、<code data-page-node-id="DZHd8lkx7R7rTAL8ZdLxic" data-pnid-children="8av6l2fl83YW4MK4WotToV">ARR=38</code><!--pnid:kfl3lLcBgw8AAQoHh8QVLs-->、<code data-page-node-id="9tH5K2MrQXYWAPvrSIStaf" data-pnid-children="fZ2zuhYEC8gy2V3wTzplZN">LOCK_DELAY=480</code><!--pnid:7QXLXZJkBBbS8U9u88ODUA-->、<code data-page-node-id="KjKOZrvQd03RACau4jJ2cT" data-pnid-children="EqH6ZGvqa7dvNanyqg5u6u">MAX_LOCK_RESET=15</code><!--pnid:u6wUYibzSvQ7M8z5qrgxdO-->、<code data-page-node-id="rEyc0A8QETcU1lXafr4RSR" data-pnid-children="TCJjS7IWkEUeMfrzfQJ9rN">VOLUME=7.0</code><!--pnid:5VAJ9LUD3AQ603bQNUnwPI-->。</div>
+      </section>
+
+      <!--pnid:hjEXfgPlxedRQZlU8GtZAj--><!-- 9 -->
+      <section data-page-node-id="lGPbZIY6WQ4effqbv2u05q" id="s9" style="--a:#8FE0B4; --b:#3FAE7C">
+        <h2 data-page-node-id="SG8wTakqu3a5lF8edHU9U9"><span data-page-node-id="yvVvbQJ7qXzo7PSKQLyXaK" class="num"><!--pnid:PNz5CFnfsq1WElR1lcWsc0-->09</span><!--pnid:KrUle5FwpahdylkctRxkAq-->验收清单</h2>
+        <div data-page-node-id="PMq2QZwZnjRXywy3UFAntj" class="tw">
+          <table data-page-node-id="jlc26BKi8S83r7eK9cPpTr">
+            <thead data-page-node-id="e58HF9mKHt253hc4ieSkPG"><tr data-page-node-id="6b7CFeBQbL88q6rp9ePbaY"><th data-page-node-id="yfIwzfp02qoJm0FpmAnYEC"><!--pnid:ajmAruQYRPQ1Sy2rUpHwul-->验收项</th><th data-page-node-id="lH25tlsctnYb5x8Ozg93o1" style="width:88px"><!--pnid:r0HbQEzUO4EC5cOI2wTAgs-->状态</th></tr></thead>
+            <tbody data-page-node-id="2dQR2YYyldWIbFAbBRAX1j">
+              <tr data-page-node-id="Ho2B0twNAPWRNpCvdSHaTX"><td data-page-node-id="WfVwraHecFSMQVYRsCGBV1"><!--pnid:i8fi7sHURm9FBbBUDEOwae-->8 种视口（320 / 360 / 390 / 430 / 820 / 1024 / 1440 / 844×390）无横向溢出</td><td data-page-node-id="4PbMyM9RuS7Cm8jpPMCHTS"><span data-page-node-id="ZYBzs1HpJqskUcg6xGjbG5" class="ok"><b data-page-node-id="oVQQXFGnt7v1YhZ6fNQink"><!--pnid:uZiCRfPUuJH4plHRnmqGsA-->✓</b><!--pnid:ZxnEQ5JsuvP2SAlhkIQlFf-->通过</span></td></tr>
+              <tr data-page-node-id="SNmfk0gbTIE233MYWswQ9j"><td data-page-node-id="BE7tSBpF1L0UyaHEgTYjWB"><!--pnid:l6ISETf0Uo0tUZxfE5xJYW-->棋盘严格 1:2，随视口等比缩放</td><td data-page-node-id="flUPGPVd7vFkgmsSX9JpNV"><span data-page-node-id="twPyT2vlOiYeIKaILxBi5t" class="ok"><b data-page-node-id="esmzR5chSJvzWMUTHeKMXH"><!--pnid:6haIwgu7W2qJf0yrgizIlu-->✓</b><!--pnid:p9mplNhcusisL9e7kEpntr-->通过</span></td></tr>
+              <tr data-page-node-id="XnM5Q3opAuFqxWXy4iiKsz"><td data-page-node-id="GSh9oVjQn6aMpkJIdaYIem"><!--pnid:s7TJTA6gZu7jw8VUL0xnRe-->旋转按钮对准棋盘中心（误差 ≤0.3px）</td><td data-page-node-id="BQhFxROtmV7k98CqvTMmGf"><span data-page-node-id="cRJZuEOzW22yq7TeQkBYk1" class="ok"><b data-page-node-id="GtM7k4dLSd765HU9UWYDAD"><!--pnid:ejUVDPeyV9d26QHqkpnNtk-->✓</b><!--pnid:d7JFslLqr5X3tybo63Rdio-->通过</span></td></tr>
+              <tr data-page-node-id="A6mR3z8tfxV5YWYAzPYQgN"><td data-page-node-id="7JL4VeJ4GUBShUjdwvltMc"><!--pnid:jDNkb3QtIUaSriCwMhIeHh-->左/右/下/掉落四键音效互不相同</td><td data-page-node-id="ju98HkT7z3T90MVd7TM8Fq"><span data-page-node-id="HgTLFtdNrYgVQ8n4tidcwr" class="ok"><b data-page-node-id="x3pn0LX9G7GeV90FAaij6a"><!--pnid:Y0Ry29e3jbmDz5SJ8tzbbi-->✓</b><!--pnid:fWQY3hd6gEGY8GeJP72dWU-->通过</span></td></tr>
+              <tr data-page-node-id="6U5qFGWIqbgByCvL0sS2Hc"><td data-page-node-id="1NXUcbSm6EUDrCnmypYwVv"><!--pnid:uwuHJgNoPg9P1iPc5Z6ruA-->开始 / 暂停 / 继续 / 重开 / 结束流程完整</td><td data-page-node-id="blgVxg7rvcWcdwqpxWdfgm"><span data-page-node-id="jwxjJBoUWXKU5sw0ndZ6fY" class="ok"><b data-page-node-id="dbF1SpdFOegitAidSqAv24"><!--pnid:uWVqahWKrB1ENZiZrDiv9V-->✓</b><!--pnid:MQ97StpVusvKilVozMEyQ3-->通过</span></td></tr>
+              <tr data-page-node-id="XgCel6hnz3NoKrFpugL2bz"><td data-page-node-id="9RmAI0eqVL4RQPa4L25Ats"><!--pnid:OwTikC2NtD9AowCqynHRUH-->长按连发、锁定延迟、T-Spin、7-bag 正常</td><td data-page-node-id="ObHyiBavaANmAYuONyGvl4"><span data-page-node-id="7GUwYXXNz40Rg84FnMD6zH" class="ok"><b data-page-node-id="KzCqrhSyg463nI1e6SfmpP"><!--pnid:ifEzn2y3KNuuNwVp85z2sP-->✓</b><!--pnid:Bymyi5t9V1SGngCBi7Nj1D-->通过</span></td></tr>
+              <tr data-page-node-id="VlyrVsSGnW6FAREFxKp3ww"><td data-page-node-id="IufmsULbilLxOZmFPnxxnk"><!--pnid:mNsTVEr0soCvfcTwr7oXjV-->静音即时生效（含开启提示音）</td><td data-page-node-id="dYID9A4NthLILYwwIEZkRe"><span data-page-node-id="aEX4xuYGHXRevu6x9iMAY7" class="ok"><b data-page-node-id="XJgtMIdXcEnhYq5dq0mTfr"><!--pnid:eMljQbAxlucyYxorci7BHF-->✓</b><!--pnid:YkA15qndmWh5UkqHuMyEVk-->通过</span></td></tr>
+              <tr data-page-node-id="C5cQBlrWWjrWEHArnrrnyq"><td data-page-node-id="Ex598bLUG5BvsdxTSPF02b"><!--pnid:0Vw8PxgCUnpF3x01bmehsa-->无控制台报错</td><td data-page-node-id="ReMBv5MxR6oSzdZ5QBxVEe"><span data-page-node-id="iSrvM8O5GLLiiW4yi6CFOq" class="ok"><b data-page-node-id="Nl7a7wxC4uBra4PpjGtFzZ"><!--pnid:6oXh4UaqDAA7CpLRS7j5nK-->✓</b><!--pnid:K8VlMrNjaMvMYStRifvRIQ-->通过</span></td></tr>
+              <tr data-page-node-id="ofVb2jQY5z7k2FxlrzGrI8"><td data-page-node-id="6lcE12ckpYTXd0Nva8pR2c"><!--pnid:lgCAIkOC1ERXWi0iWiAUQi-->无外部资源请求（可离线运行）</td><td data-page-node-id="KFuYo1WCuzipl41hXkKrPz"><span data-page-node-id="FYRAlrUo0WycXkFFdR9EVI" class="ok"><b data-page-node-id="HAC2djZ70oMhsUR1PcVaYH"><!--pnid:kA0yHqKhh1x7d5yi9Uy1f1-->✓</b><!--pnid:GQtDKXPuMps9tn2DSIDZeY-->通过</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer data-page-node-id="rCOMixrjkvpd0er0lmcvAn"><!--pnid:pmTvONct6p3yIsSCFj4jWk-->糖果方块 · Candy Blocks　｜　设计规格表 v1.0（定稿）　｜　2026-12-01</footer>
+
+    </main>
+  </div>
+</div>
+
+<button data-page-node-id="XgvIev9x6oKPsdqKNnAsgs" aria-label="回到顶部" id="top" title="回到顶部"><!--pnid:Q7hwcAikH10Q7SZX0ObPft-->↑</button>
+
+<script data-page-node-id="dVnY81mdYxsItb57H1AVYF" data-pnid-children="M5oH3fXxQEM4DwxSr7ePRW">
+(function(){
+  var bar = document.getElementById('bar');
+  var topBtn = document.getElementById('top');
+
+  // 移动端目录克隆
+  var foldBody = document.querySelector('.toc-fold .fold-body');
+  var inner = document.querySelector('.toc-inner');
+  if (foldBody && inner) {
+    var clone = inner.cloneNode(true);
+    clone.querySelectorAll('[id]').forEach(function(n){ n.removeAttribute('id'); });
+    var holder = document.createElement('div');
+    holder.className = 'toc';
+    holder.appendChild(clone);
+    foldBody.appendChild(holder);
+  }
+
+  // 章节高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc.side .toc-list > li > a, .toc.side ol > li > a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  if (links.length) links[0].classList.add('on');
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      var h = document.documentElement;
+      if (h.scrollTop >= h.scrollHeight - h.clientHeight - 6) return; // 触底时锁定最后一节
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        var i = secs.indexOf(e.target);
+        if (i < 0) return;
+        links.forEach(function(l, j){ l.classList.toggle('on', j === i); });
+      });
+    }, { rootMargin: '-12% 0px -76% 0px', threshold: 0 });
+    secs.forEach(function(s){ if (s) io.observe(s); });
+  }
+
+  // 横向可滚动表格的右侧阴影提示
+  function markScrollables(){
+    document.querySelectorAll('.tw').forEach(function(d){
+      d.classList.toggle('scrollable', d.scrollWidth > d.clientWidth + 2);
+    });
+  }
+  markScrollables();
+  window.addEventListener('resize', markScrollables);
+  document.querySelectorAll('.tw').forEach(function(d){
+    d.addEventListener('scroll', function(){
+      d.classList.toggle('scrollable', d.scrollWidth - d.scrollLeft > d.clientWidth + 2);
+    }, { passive: true });
+  });
+
+  // 点击后收起移动端目录
+  document.querySelectorAll('.toc-fold a').forEach(function(a){
+    a.addEventListener('click', function(){
+      var d = a.closest('details');
+      if (d) d.open = false;
+    });
+  });
+
+  // 进度条 + 回顶按钮
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? h.scrollTop / max : 0;
+    bar.style.width = (p * 100).toFixed(2) + '%';
+    topBtn.classList.toggle('on', h.scrollTop > 600);
+    if (max > 0 && h.scrollTop >= max - 6 && links.length) {
+      links.forEach(function(l, j){ l.classList.toggle('on', j === links.length - 1); });
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  topBtn.addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>

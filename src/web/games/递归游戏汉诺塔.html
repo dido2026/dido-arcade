@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html data-page-node-id="t3FiiZnT2mkqL4HebHQkfk" lang="zh-CN">
+<head data-page-node-id="t09JPiSI4dtJBMqE6EXRCy">
+<script data-page-node-id="nNJlHVYXFSMSpF42YTsMr8" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="AplMpIk9SOTU8h64wPfU5l" charset="UTF-8">
+<meta data-page-node-id="mp5arW4TdYjBWyJoQE7NAe" content="width=device-width, initial-scale=1, user-scalable=no" name="viewport">
+<title data-page-node-id="d3wx5qRBhoatSZJ7ldKQIj" data-pnid-children="kOHpHQgOfzOzbA2Xq675bY">汉诺塔 · 递归游戏</title>
+<style data-page-node-id="dksqLoI3L8pX7JW8lZzyLW" data-pnid-children="eJeUP30r5kg833WhiRJQaG">
+  :root{
+    --ink: #22304b;
+    --ink-2: #6b7d9e;
+    --card: rgba(255,255,255,.82);
+    --line: #e4ecfa;
+    --blue: #3f97f0;
+    --coral: #ff6f5e;
+    --base-h: 14px;
+  }
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html{ height: 100%; }
+  body{
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: block;
+    padding: 14px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(820px 560px at 88% 2%, #ffe7d0 0%, rgba(255,231,208,0) 58%),
+      radial-gradient(760px 640px at 6% 14%, #dcefff 0%, rgba(220,239,255,0) 60%),
+      radial-gradient(700px 500px at 50% 108%, #fff0e2 0%, rgba(255,240,226,0) 62%),
+      linear-gradient(160deg, #f9fcff 0%, #eef5ff 46%, #fdf6ee 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .app{
+    width: 100%;
+    max-width: 720px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------------- header ---------------- */
+  header{
+    flex: 0 0 auto;
+    margin-top: auto;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .eyebrow{
+    display: inline-block;
+    margin-right: -.32em;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .32em;
+    color: #ff8f7b;
+  }
+  .titleRow{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 7px;
+  }
+  .logo{
+    width: 50px;
+    height: 50px;
+    flex: none;
+    transform: rotate(-6deg);
+    filter: drop-shadow(0 7px 11px rgba(78,110,170,.22));
+  }
+  h1{
+    margin: 0;
+    display: flex;
+    gap: 2px;
+    font-size: clamp(31px, 7.6vw, 44px);
+    font-weight: 800;
+    letter-spacing: .04em;
+    line-height: 1.1;
+  }
+  h1 span{
+    display: inline-block;
+    color: var(--c);
+    text-shadow:
+      0 2px 0 #fff,
+      0 8px 15px rgba(70,100,165,.22);
+  }
+  h1 span:nth-child(1){ --c: #ff6f5e; transform: rotate(-3deg); }
+  h1 span:nth-child(2){ --c: #ffa724; transform: rotate(1.5deg) translateY(-1px); }
+  h1 span:nth-child(3){ --c: #3f97f0; transform: rotate(3deg); }
+
+  .rules{
+    margin: 9px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .rules span{
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .rules span:nth-child(2){
+    font-size: 12px;
+    color: #8494b0;
+  }
+
+  /* ---------------- hud ---------------- */
+  .hud{ flex: 0 0 auto; display: flex; gap: 9px; margin-bottom: 10px; }
+  .stat{
+    flex: 1;
+    padding: 9px 6px 8px;
+    text-align: center;
+    background: var(--card);
+    border: 1px solid #fff;
+    border-radius: 15px;
+    box-shadow: 0 8px 18px -12px rgba(45,75,135,.5), inset 0 0 0 1px var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .stat span{
+    display: block;
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    color: var(--ink-2);
+    margin-bottom: 3px;
+  }
+  .stat b{
+    font-size: 19px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+  }
+
+  /* ---------------- board ---------------- */
+  .board{
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 168px;
+    max-height: 460px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f7ff 100%);
+    border: 1px solid #e3ecfa;
+    box-shadow:
+      0 20px 44px -24px rgba(45,75,135,.5),
+      inset 0 2px 0 #fff,
+      inset 0 -8px 18px -14px rgba(90,125,190,.35);
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  .glow{
+    position: absolute;
+    left: 50%; top: -18%;
+    width: 130%; height: 76%;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 0%, rgba(150,200,255,.35), rgba(150,200,255,0) 68%);
+    pointer-events: none;
+  }
+  .slot{
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 33.3333%;
+    z-index: 3;
+    cursor: pointer;
+  }
+  .rod{
+    position: absolute;
+    left: 50%;
+    bottom: var(--base-h);
+    transform: translateX(-50%);
+    width: 9px;
+    height: calc(100% - var(--base-h) - 52px);
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(90deg, #dbe6f7 0%, #b9cae3 45%, #a3b7d5 100%);
+    box-shadow: 0 0 0 1px rgba(150,180,220,.35);
+    transition: background .2s, box-shadow .2s;
+  }
+  .rod::after{
+    content: '';
+    position: absolute;
+    top: -8px; left: 50%;
+    transform: translateX(-50%);
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #eaf2fe, #b3c6e2);
+    box-shadow: 0 0 0 1px rgba(150,180,220,.4), 0 3px 6px -3px rgba(60,90,150,.5);
+  }
+  .base{
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 94%;
+    height: var(--base-h);
+    border-radius: 9px;
+    background: linear-gradient(180deg, #d8e4f5 0%, #b6c9e4 100%);
+    box-shadow: 0 3px 0 #9fb4d4, 0 8px 14px -8px rgba(45,75,135,.6);
+    transition: background .2s, box-shadow .2s;
+  }
+  @media (hover: hover){
+    .slot:hover .rod{ background: linear-gradient(90deg, #cfe0f8 0%, #a6c1e8 45%, #8dabda 100%); }
+  }
+  .slot.sel .base{
+    background: linear-gradient(180deg, #a9d8ff 0%, #66b3f5 100%);
+    box-shadow: 0 3px 0 #4a9de0, 0 10px 18px -8px rgba(63,151,240,.7);
+  }
+  .slot.sel .rod{ box-shadow: 0 0 0 1px rgba(63,151,240,.5), 0 0 16px rgba(63,151,240,.45); }
+  .slot::before{
+    content: '';
+    position: absolute;
+    inset: 6px 7px 4px;
+    border-radius: 17px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .18s;
+  }
+  .slot.sel::before{
+    opacity: 1;
+    border: 2px solid rgba(63,151,240,.4);
+    background: linear-gradient(180deg, rgba(63,151,240,.07), rgba(63,151,240,0) 55%);
+  }
+  .slot.drop::before{
+    opacity: 1;
+    border: 2px dashed rgba(72,185,120,.55);
+    background: linear-gradient(180deg, rgba(72,185,120,.08), rgba(72,185,120,0) 55%);
+  }
+  .slot.shake{ animation: shake .36s ease; }
+  @keyframes shake{
+    0%,100%{ transform: translateX(0); }
+    22%{ transform: translateX(-7px); }
+    58%{ transform: translateX(7px); }
+    80%{ transform: translateX(-3px); }
+  }
+
+  .discLayer{ position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .disc{
+    position: absolute;
+    left: 0; top: 0;
+    will-change: transform;
+    transition: transform .34s cubic-bezier(.22,1,.36,1), width .3s ease, height .24s ease;
+    animation: fadeIn .35s ease both;
+  }
+  @keyframes fadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+
+  /* 立体积木 */
+  .discInner{
+    --light: #9dc4ff;
+    --base: #4a7ff0;
+    position: relative;
+    width: 100%; height: 100%;
+    border-radius: 7px;
+    background-image:
+      linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.06) 38%, rgba(0,0,0,.16) 100%),
+      linear-gradient(180deg, var(--light) 0%, var(--base) 52%, var(--base) 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.85),
+      inset 0 -2px 0 rgba(0,0,0,.13),
+      inset 3px 0 0 rgba(255,255,255,.28),
+      inset -3px 0 0 rgba(0,0,0,.08),
+      0 3px 0 rgba(58,92,150,.16),
+      0 9px 14px -8px rgba(45,75,135,.5);
+    transition: filter .18s, box-shadow .18s;
+  }
+  .disc.lit .discInner{
+    filter: saturate(1.12) brightness(1.05);
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 6px rgba(63,151,240,.5),
+      inset 0 2px 0 rgba(255,255,255,.85),
+      inset 0 -2px 0 rgba(0,0,0,.13),
+      0 3px 0 rgba(58,92,150,.16),
+      0 14px 22px -10px rgba(45,75,135,.55);
+  }
+
+  /* 乐高圆凸（studs）—— 数量由 JS 按积木宽度计算 */
+  .studs{
+    position: absolute;
+    left: 0; right: 0;
+    top: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--stud-gap, 6px);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .stud{
+    flex: none;
+    width: var(--stud-d, 10px);
+    height: var(--stud-d, 10px);
+    border-radius: 50%;
+    transform: translateY(-12%);
+    background:
+      radial-gradient(ellipse 86% 72% at 50% 20%, rgba(255,255,255,.58) 0%, rgba(255,255,255,.2) 34%, rgba(255,255,255,0) 64%),
+      linear-gradient(180deg, rgba(255,255,255,.2) 0%, rgba(0,0,0,.04) 62%, rgba(0,0,0,.18) 100%),
+      var(--base);
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,.65),
+      inset 0 -2px 3px rgba(0,0,0,.2),
+      inset 0 0 0 1px rgba(0,0,0,.06),
+      0 1.5px 1.5px -0.5px rgba(20,45,90,.45),
+      0 2.5px 4px -3px rgba(20,45,90,.4);
+    opacity: .98;
+  }
+  .disc.lit .stud{ opacity: 1; }
+
+  /* 目标标记 */
+  .goal{
+    position: absolute;
+    top: 12px;
+    transform: translateX(-50%);
+    padding: 5px 14px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    white-space: nowrap;
+    color: #fff;
+    background: linear-gradient(180deg, #ffa184 0%, #ff6f5e 100%);
+    border-radius: 999px;
+    box-shadow: 0 3px 0 #e2564a, 0 10px 18px -8px rgba(255,111,94,.9), inset 0 1px 0 rgba(255,255,255,.55);
+    pointer-events: none;
+    z-index: 5;
+    animation: bob 2.6s ease-in-out infinite;
+  }
+  .goal::after{
+    content: '';
+    position: absolute;
+    left: 50%; bottom: -6px;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid #ff6f5e;
+  }
+  @keyframes bob{
+    0%,100%{ transform: translate(-50%, 0); }
+    50%{ transform: translate(-50%, -5px); }
+  }
+  .board.done .goal{
+    background: linear-gradient(180deg, #6fdca8 0%, #2fb27c 100%);
+    box-shadow: 0 3px 0 #239a68, 0 10px 18px -8px rgba(47,178,124,.85), inset 0 1px 0 rgba(255,255,255,.55);
+    animation: none;
+  }
+  .board.done .goal::after{ border-top-color: #2fb27c; }
+
+  /* ---------------- controls ---------------- */
+  .controls{ flex: 0 0 auto; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .row{ display: flex; align-items: center; gap: 9px; }
+  .label{ font-size: 11.5px; letter-spacing: .1em; color: var(--ink-2); flex: none; }
+  .pills{ display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill{
+    width: 33px; height: 31px;
+    display: grid; place-items: center;
+    font: inherit; font-size: 13px; font-weight: 600;
+    color: var(--ink-2);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #e6edf9;
+    transition: all .14s;
+  }
+  .pill:hover{ color: var(--ink); border-color: #cfdcf2; }
+  .pill.on{
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(180deg, #7ec4ff, #3f97f0);
+    box-shadow: 0 3px 0 #2b7fd4, 0 8px 14px -8px rgba(63,151,240,.9);
+  }
+  .pill:active{ transform: translateY(1px); box-shadow: none; }
+
+  .actions{ flex-wrap: wrap; }
+  .btn{
+    font: inherit; font-size: 13px; font-weight: 600;
+    padding: 9px 15px;
+    color: #4a5b7a;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #e6edf9, 0 8px 14px -12px rgba(45,75,135,.8);
+    transition: all .14s;
+  }
+  .btn:hover:not(:disabled){ border-color: #cfdcf2; color: var(--ink); }
+  .btn:active:not(:disabled){ transform: translateY(2px); box-shadow: 0 1px 0 #e6edf9; }
+  .btn:disabled{ opacity: .45; cursor: default; box-shadow: 0 3px 0 #eef3fb; }
+  .btn.primary{
+    color: #fff;
+    border-color: #ff6f5e;
+    background: linear-gradient(180deg, #ffa184, #ff6f5e);
+    box-shadow: 0 3px 0 #e2564a, 0 10px 18px -10px rgba(255,111,94,.95);
+  }
+  .btn.primary:hover:not(:disabled){ color: #fff; background: linear-gradient(180deg, #ffae94, #ff7a69); }
+  .btn.primary:active:not(:disabled){ box-shadow: 0 1px 0 #e2564a; }
+  .btn.icon{ padding: 9px 11px; font-size: 14px; line-height: 1; }
+
+  .foot{
+    flex: 0 0 auto;
+    margin-top: 13px;
+    margin-bottom: auto;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: .03em;
+    color: #9aa9c4;
+  }
+  .foot .kbd{ display: inline; }
+  @media (max-width: 420px){    .foot .kbd{ display: none; }
+  }
+
+  /* ---------------- toast ---------------- */
+  .toast{
+    position: fixed;
+    left: 50%; bottom: 28px;
+    transform: translate(-50%, 14px);
+    padding: 10px 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #33415c;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: 0 16px 34px -16px rgba(45,75,135,.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: all .26s ease;
+    z-index: 900;
+    white-space: nowrap;
+  }
+  .toast.show{ opacity: 1; transform: translate(-50%, 0); }
+
+  #fx{
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ---------------- win overlay ---------------- */
+  .overlay{
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    padding: 20px;
+    background: rgba(238,245,255,.76);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .26s ease;
+    z-index: 800;
+  }
+  .overlay.show{ opacity: 1; pointer-events: auto; }
+  .panel{
+    width: min(348px, 100%);
+    padding: 26px 22px 20px;
+    text-align: center;
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid #fff;
+    box-shadow: 0 34px 70px -30px rgba(40,70,130,.55), inset 0 0 0 1px var(--line);
+    transform: translateY(12px) scale(.96);
+    transition: transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .overlay.show .panel{ transform: none; }
+  .panel .emoji{
+    font-size: 40px;
+    line-height: 1.1;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  }
+  .panel h2{
+    margin: 8px 0 6px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: .04em;
+  }
+  #winText{ margin: 0 0 16px; font-size: 12.5px; color: var(--ink-2); }
+  .pstats{ display: flex; gap: 8px; margin-bottom: 18px; }
+  .pstats > div{
+    flex: 1;
+    padding: 9px 4px;
+    background: #f7faff;
+    border: 1px solid #eaf1fc;
+    border-radius: 13px;
+  }
+  .pstats span{ display: block; font-size: 10px; color: var(--ink-2); letter-spacing: .1em; margin-bottom: 3px; }
+  .pstats b{ font-size: 16px; font-variant-numeric: tabular-nums; }
+  .pactions{ display: flex; gap: 9px; }
+  .pactions .btn{ flex: 1; padding: 11px 10px; }
+
+  @media (max-width: 420px){
+    h1{ font-size: 30px; }
+    .logo{ width: 40px; height: 40px; }
+    .rules span{ font-size: 12px; }
+    .pactions{ gap: 7px; }
+    .pactions .btn{ padding: 10px 4px; font-size: 12.5px; }
+    .pactions .btn.icon{ padding: 10px 8px; }
+  }
+  @media (max-width: 380px){
+    .actions{ flex-wrap: nowrap; gap: 6px; }
+    .actions .btn{
+      flex: 1 1 0; min-width: 0;
+      padding: 10px 2px;
+      font-size: 12px;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .actions .btn.icon{ flex: 0 0 34px; padding: 10px 0; font-size: 13px; }
+  }
+</style>
+</head>
+<body data-page-node-id="hxx1mEzFvl9pTF7hJZ1SWT">
+<div data-page-node-id="0YGLopqu1oEyBhFCVrdjoQ" class="app">
+  <header data-page-node-id="dxzYIToe8bPUFjtFkZ8lnP">
+    <div data-page-node-id="ewzVhl0xnfO7vkw3RkvOLy" class="eyebrow"><!--pnid:I9gstpo13SNrHhAnd5mbg5-->递归游戏</div>
+    <div data-page-node-id="cI671FfleL2fz4HttdUcL7" class="titleRow">
+      <svg data-page-node-id="hOh1nKJ7DD0xdi1fNzSTSe" aria-hidden="true" class="logo" viewBox="0 0 64 64">
+        <rect data-page-node-id="ZrBs9HUEVSUwna9wQnqInf" fill="#ffffff" height="61" rx="19" stroke="#e8effb" stroke-width="3" width="61" x="1.5" y="1.5"/>
+        <rect data-page-node-id="wF9sf5OoeElnuJl432aroG" fill="#c9d8ec" height="6" rx="3" width="50" x="7" y="50"/>
+        <rect data-page-node-id="cKH8hcIbtvcpP6YAfu0qnR" fill="#93aac9" height="36" rx="3" width="6" x="13.5" y="14"/>
+        <rect data-page-node-id="al2f1vdMxwiguDpcGQ5hz5" fill="#b6c8e0" height="26" rx="3" width="6" x="44.5" y="24"/>
+        <rect data-page-node-id="kv7LVc1tN4cUYP2hY6k9i4" fill="#ff9e9e" height="8" rx="4" width="22" x="5.5" y="42"/>
+        <rect data-page-node-id="AM2O7parSjZaGZOXfjrsKA" fill="#ffd97a" height="8" rx="4" width="16" x="8.5" y="34"/>
+        <rect data-page-node-id="ng2dvYTFgYXXPVKpdWz5hL" fill="#7fe3d8" height="8" rx="4" width="10" x="11.5" y="26"/>
+      </svg>
+      <h1 data-page-node-id="jirp32n17036B0krf8BKn7"><span data-page-node-id="IcqiYGtmmpUtp7fsOarHju"><!--pnid:yluIDNoiA6IFhBP62XNTJb-->汉</span><span data-page-node-id="DEMiDv8teBVlaawcteniSM"><!--pnid:X9Iac1qTcVsCljAOealNGG-->诺</span><span data-page-node-id="VBFrGlStGDeXlAUeqTKnbQ"><!--pnid:y9BDimEH1vp8Y0jKX63jjZ-->塔</span></h1>
+    </div>
+    <p data-page-node-id="jAQTwMwm5iTxw3aG8Fu2mU" class="rules">
+      <span data-page-node-id="LZh8QWbcq3CZa8KAbcdJog"><!--pnid:wxGTzia9rEAF3Xv0zYZQsn-->把积木从最左边的柱子搬到最右边</span>
+      <span data-page-node-id="HPIfroa3kK01yR1tzVlgkG"><!--pnid:L0Cr1ZUlbfmFswY9r7Pz6p-->每次搬一块，大的不能压小的</span>
+    </p>
+  </header>
+
+  <div data-page-node-id="Kh90wvc1ZhS2dwwpp2CNOm" class="hud">
+    <div data-page-node-id="q4TTTn8h9KlcDt2l2gGkiU" class="stat"><span data-page-node-id="bbPfCP6h049pA7lCLRaS6n"><!--pnid:gOFvoDXCMmmkPTaiuP39H7-->步数</span><b data-page-node-id="W6vxp9xVyEeGFwR74HEZi0" id="hudMoves"><!--pnid:HI5ImXFQM7ducLhjHePwYc-->0</b></div>
+    <div data-page-node-id="fBY37b3VSbgDIlGRPIT1Zz" class="stat"><span data-page-node-id="9Fkgu4oIJOqzkMHyiLVuBe"><!--pnid:37eU58W0GMLBsZFGw0q5ws-->最少</span><b data-page-node-id="21zq9630lMQNkWDYTxo9WG" id="hudBest"><!--pnid:dEPQOeUOEI6sg1yDLI6SjO-->15</b></div>
+    <div data-page-node-id="nBe6kqGhzzAg3gJ0U5EstD" class="stat"><span data-page-node-id="OzadKwPdlKQMfAdu343pxz"><!--pnid:qVeQdVf3TNg3NK34Q2oUie-->用时</span><b data-page-node-id="RgDSb2BeJLqER0a0j4nMt0" id="hudTime"><!--pnid:FntesBIZJgSuFtPrA9GwpV-->00:00</b></div>
+  </div>
+
+  <div data-page-node-id="F62pMfjTiv6svyvH1tPJD6" class="board" id="board">
+    <div data-page-node-id="Lf145SuoOAavIQESracJMa" class="glow"></div>
+    <div data-page-node-id="E1BGJMwWsRPIMY54n5B2Wb" class="discLayer" id="discLayer"></div>
+  </div>
+
+  <div data-page-node-id="PzDElgY8pM99ohbHqTVHiM" class="controls">
+    <div data-page-node-id="YlHyBPOLXPYS5372CBLuip" class="row">
+      <span data-page-node-id="bQIALmNrti044k28XT6KnP" class="label"><!--pnid:XBYNPb5NAU3kXudgWAfwDh-->积木</span>
+      <div data-page-node-id="YzXdVYlUd3oX9ZbRjaGzLf" class="pills" id="pills"></div>
+    </div>
+    <div data-page-node-id="YI6pgqOhy3I1hHBFlNhOtC" class="row actions">
+      <button data-page-node-id="LP5ly69jUTHyhzTModi5Ap" class="btn" id="btnUndo"><!--pnid:w8tyiBhrH0ZZtspm1K82nH-->撤销</button>
+      <button data-page-node-id="7Hsd2MMnkQAvQ5vGHWdXrV" class="btn" id="btnReset"><!--pnid:1dk7JyQSe25d22umagngnO-->重开</button>
+      <button data-page-node-id="J3UnuBz4JTsqdvQR0slcZE" class="btn" id="btnHint"><!--pnid:lK3jWl4yJOU1O7lv28KCa9-->提示</button>
+      <button data-page-node-id="eoeZ5c4ZCeO4CM1zl59vPT" class="btn primary" id="btnSolve"><!--pnid:ogYTWWRFDhPuQc95VtVBd2-->最优解</button>
+      <button data-page-node-id="t28wFN468EumywZy2sNkHX" class="btn icon" id="btnSound" title="音效开关"><!--pnid:HfkqdnjpNKIQhNPaj3CoFg-->🔊</button>
+    </div>
+  </div>
+
+  <footer data-page-node-id="6tpEMuZTF80MpXRDmoSHFf" class="foot"><!--pnid:9WB152UbngRmUI6cc49xJB-->点击柱子拿起积木 · 再点另一根放下<span data-page-node-id="m6YNxVyl302RG0KaoKJKIF" class="kbd"><!--pnid:7fyBJKqfgFoFNIUSDK3B0F--> · 键盘 1 2 3 也能操作</span></footer>
+</div>
+
+<canvas data-page-node-id="U7pRhG3WDyhVTyPbIZtuDk" id="fx"></canvas>
+<div data-page-node-id="2lMHK7bGGA8cLbw7tMuVQH" class="toast" id="toast"></div>
+
+<div data-page-node-id="1TvEx2fXIFQxyeOmLH3PMg" class="overlay" id="overlay">
+  <div data-page-node-id="Egf7PQjg1eLbIA2KzAf4UG" class="panel">
+    <div data-page-node-id="BE5gqPJDBptPT1pSIOPaBG" class="emoji" id="winEmoji"><!--pnid:YJBEGj4M3l8MuuoenBI0iy-->🎉</div>
+    <h2 data-page-node-id="mls9a20ibYJg5YftR02jQn" id="winTitle"><!--pnid:STcBhfYuhYD4DZc9kd2Kfn-->通关！</h2>
+    <p data-page-node-id="K76t4Cb38jrM7xIBINNmPe" id="winText"><!--pnid:SMYXDqyHKRgAeZrTMr5dTu-->全部积木都到位了</p>
+    <div data-page-node-id="gQnWR3wnVPCnK5CVnLjNsI" class="pstats">
+      <div data-page-node-id="B429qZBLaGJlKdMZzHRHMs"><span data-page-node-id="F8sVkW2ZkuPmGzmXX70QTI"><!--pnid:RnyWdfg6GgeY4KS614Jdd9-->步数</span><b data-page-node-id="BQ5wn4yqT6JfkTKfvalJjw" id="winMoves"><!--pnid:M0fSVQgBBtEebCoeV9LBS0-->0</b></div>
+      <div data-page-node-id="VNJLfxqhF69AK4uMbDzUWS"><span data-page-node-id="nYA0zLnDmWyM48EW6chVN8"><!--pnid:wrJyuceXkrx4eK9jzjwAcd-->最少</span><b data-page-node-id="RnZ4LSjvCmTNM6b6imO2zc" id="winBest"><!--pnid:r0Pnc5GwQxhebE2O43BUox-->0</b></div>
+      <div data-page-node-id="6gpS8gIwuopW5IEKahzcM0"><span data-page-node-id="73ZzUm8yVxW4rFs5rbQzTK"><!--pnid:wnYoqSf65Cl06OwLSKMdel-->用时</span><b data-page-node-id="GvDucKSLTSKgDsbmGWWZMc" id="winTime"><!--pnid:HcNvyOxW7axxF9QhrvcQuz-->00:00</b></div>
+    </div>
+    <div data-page-node-id="C3t2X0OYDOR1UENEXC8OR3" class="pactions">
+      <button data-page-node-id="KfSsd7gLEzrNOExTP3sVzk" class="btn" id="btnClose"><!--pnid:ZMfsoBKaKrIDDhF3Rp6G2e-->看看棋盘</button>
+      <button data-page-node-id="qeCbD5y3V10GHXYzPZn6x6" class="btn primary" id="btnAgain"><!--pnid:PQieVJ3bX27JhxRBLZt7GT-->再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script data-page-node-id="ie4eEKE5Q0OSEcOS4i4MxM" data-pnid-children="SByWS1zBh5Ggu2qaabUw1Z">
+(() => {
+  'use strict';
+
+  const DISC_COLORS = [
+    ['#7fe3d8', '#2bb3a3'],  // 薄荷
+    ['#9dc4ff', '#4a7ff0'],  // 蓝
+    ['#ffd97a', '#f2a93b'],  // 黄
+    ['#ffb3c8', '#ff6f95'],  // 粉
+    ['#b7e58a', '#6cbf3f'],  // 绿
+    ['#c9b6ff', '#8b6cf0'],  // 紫
+    ['#ff9e9e', '#ef5350'],  // 红
+    ['#8fe0f2', '#22a7c9'],  // 天蓝
+  ];
+
+  const boardEl  = document.getElementById('board');
+  const layerEl  = document.getElementById('discLayer');
+  const hudMoves = document.getElementById('hudMoves');
+  const hudBest  = document.getElementById('hudBest');
+  const hudTime  = document.getElementById('hudTime');
+  const pillsEl  = document.getElementById('pills');
+  const overlay  = document.getElementById('overlay');
+  const toastEl  = document.getElementById('toast');
+
+  const slotEls = [];
+  const S = {
+    n: 4,
+    pegs: [],
+    discEls: new Map(),
+    selected: null,
+    moves: 0,
+    history: [],
+    solving: false,
+    won: false,
+    started: false,
+    startAt: 0,
+    elapsed: 0,
+    timer: null,
+    sound: true,
+  };
+
+  /* ================= 音效 ================= */
+  let ac = null;
+  function beep(freq, dur = 0.07, type = 'sine', vol = 0.06) {
+    if (!S.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g).connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch (e) { /* ignore */ }
+  }
+  function chord(notes, gap = 95) {
+    notes.forEach((f, i) => setTimeout(() => beep(f, 0.28, 'triangle', 0.075), i * gap));
+  }
+
+  /* ================= 工具 ================= */
+  const fmt = ms => {
+    const s = Math.floor(ms / 1000);
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), 1700);
+  }
+
+  /* ================= 求解器 ================= */
+  function planMoves(pos, n, target) {
+    if (n === 0) return [];
+    if (pos[n] === target) return planMoves(pos, n - 1, target);
+    const other = 3 - pos[n] - target;
+    const out = [];
+    out.push(...planMoves(pos, n - 1, other));
+    out.push([pos[n], target]);
+    pos[n] = target;
+    out.push(...planMoves(pos, n - 1, target));
+    return out;
+  }
+  function currentPlan() {
+    const pos = new Array(S.n + 1).fill(0);
+    S.pegs.forEach((peg, i) => peg.forEach(size => { pos[size] = i; }));
+    return planMoves(pos, S.n, 2);
+  }
+
+  /* ================= 布局 ================= */
+  /* 按积木宽度铺满一排乐高圆凸：数量随宽度取整，尺寸随积木厚度缩放 */
+  function syncStuds(el, w, dh) {
+    const d = Math.max(9, Math.min(13, dh * 0.44));
+    const gap = d * 0.42;
+    const pad = d * 0.55;
+    const count = Math.max(1, Math.floor((w - pad * 2 + gap) / (d + gap)));
+    const key = count + ':' + d.toFixed(1);
+    if (el.dataset.studKey === key) return;
+
+    const box = el.firstElementChild && el.firstElementChild.querySelector('.studs');
+    if (!box) return;
+    el.dataset.studKey = key;
+    box.style.setProperty('--stud-d', d.toFixed(1) + 'px');
+    box.style.setProperty('--stud-gap', gap.toFixed(1) + 'px');
+    if (box.childElementCount !== count) {
+      box.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('span');
+        s.className = 'stud';
+        frag.appendChild(s);
+      }
+      box.appendChild(frag);
+    }
+  }
+
+  function layout(animate = true) {
+    const W = boardEl.clientWidth;
+    const H = boardEl.clientHeight;
+    if (!W || !H) return;
+    const colW = W / 3;
+    const baseH = 14;
+    const topPad = 26;
+    const usable = H - baseH - topPad - 6;
+    const n = S.n;
+    let dh = Math.min(30, usable / (n + 0.35) - 3);
+    dh = Math.max(13, dh);
+    const gap = Math.min(4, dh * 0.16);
+
+    S.pegs.forEach((peg, pi) => {
+      const cx = colW * (pi + 0.5);
+      peg.forEach((size, idx) => {
+        const el = S.discEls.get(size);
+        if (!el) return;
+        const ratio = 0.38 + 0.62 * (size / n);
+        const w = Math.min(colW * 0.88, Math.max(46, colW * 0.88 * ratio));
+        const lifted = S.selected === pi && idx === peg.length - 1;
+        const top = H - baseH - 6 - (idx + 1) * dh - idx * gap - (lifted ? 9 : 0);
+        el.style.transition = animate ? '' : 'none';
+        el.style.width = w + 'px';
+        el.style.height = dh + 'px';
+        el.style.transform = `translate(${cx - w / 2}px, ${top}px)`;
+        syncStuds(el, w, dh);
+      });
+    });
+  }
+
+  /* ================= 游戏逻辑 ================= */
+  function canDrop(src, dst) {
+    if (!src.length) return false;
+    const top = src[src.length - 1];
+    return !dst.length || dst[dst.length - 1] > top;
+  }
+
+  function startTimer() {
+    if (S.started) return;
+    S.started = true;
+    S.startAt = Date.now();
+    S.timer = setInterval(() => {
+      S.elapsed = Date.now() - S.startAt;
+      hudTime.textContent = fmt(S.elapsed);
+    }, 200);
+  }
+  function stopTimer() {
+    clearInterval(S.timer);
+    S.timer = null;
+  }
+
+  function playMove(from, to, record = true) {
+    const src = S.pegs[from];
+    const dst = S.pegs[to];
+    if (!canDrop(src, dst)) return false;
+
+    const disc = src.pop();
+    dst.push(disc);
+    if (record) S.history.push([from, to]);
+    S.moves++;
+    startTimer();
+
+    layout();
+    updateHUD();
+    beep(300 + disc * 46, 0.075, 'sine', 0.055);
+
+    if (S.pegs[2].length === S.n) win();
+    return true;
+  }
+
+  function handleSlot(i) {
+    if (S.solving || S.won) return;
+
+    if (S.selected === null) {
+      if (!S.pegs[i].length) return;
+      S.selected = i;
+      updateSelection();
+      beep(560, 0.05, 'sine', 0.04);
+      return;
+    }
+    if (S.selected === i) {
+      S.selected = null;
+      updateSelection();
+      return;
+    }
+    if (!playMove(S.selected, i)) {
+      shake(i);
+      beep(150, 0.11, 'square', 0.045);
+    }
+    S.selected = null;
+    updateSelection();
+  }
+
+  function shake(i) {
+    const el = slotEls[i];
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    setTimeout(() => el.classList.remove('shake'), 400);
+  }
+
+  function updateSelection() {
+    S.discEls.forEach(el => el.classList.remove('lit'));
+    slotEls.forEach((slot, i) => {
+      const sel = S.selected === i;
+      slot.classList.toggle('sel', sel);
+      const drop = S.selected !== null && S.selected !== i && canDrop(S.pegs[S.selected], S.pegs[i]);
+      slot.classList.toggle('drop', drop);
+    });
+    if (S.selected !== null && S.pegs[S.selected].length) {
+      const top = S.pegs[S.selected][S.pegs[S.selected].length - 1];
+      const el = S.discEls.get(top);
+      if (el) el.classList.add('lit');
+    }
+    layout();
+  }
+
+  function updateHUD() {
+    hudMoves.textContent = S.moves;
+    hudBest.textContent = Math.pow(2, S.n) - 1;
+    document.getElementById('btnUndo').disabled = S.history.length === 0 || S.solving || S.won;
+  }
+
+  /* ================= 胜利 ================= */
+  function win() {
+    S.won = true;
+    boardEl.classList.add('done');
+    S.elapsed = S.started ? Date.now() - S.startAt : 0;
+    stopTimer();
+    updateHUD();
+    S.selected = null;
+    updateSelection();
+
+    const best = Math.pow(2, S.n) - 1;
+    document.getElementById('winMoves').textContent = S.moves;
+    document.getElementById('winBest').textContent = best;
+    document.getElementById('winTime').textContent = fmt(S.elapsed);
+
+    const diff = S.moves - best;
+    let title = '通关！', text = '全部积木都到位了', emoji = '🎉';
+    if (diff === 0) {
+      title = '完美通关';
+      text = '不多不少，正好是最优解';
+      emoji = '🏆';
+    } else if (diff <= best * 0.5) {
+      title = '很漂亮';
+      text = `比最优解多用了 ${diff} 步`;
+      emoji = '✨';
+    } else {
+      text = `比最优解多用了 ${diff} 步，再试试？`;
+    }
+    document.getElementById('winTitle').textContent = title;
+    document.getElementById('winText').textContent = text;
+    document.getElementById('winEmoji').textContent = emoji;
+
+    setTimeout(() => overlay.classList.add('show'), 460);
+    chord([523, 659, 784, 1047]);
+    launchConfetti();
+  }
+
+  /* ================= 彩带 ================= */
+  function launchConfetti() {
+    const cvs = document.getElementById('fx');
+    const ctx = cvs.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = window.innerWidth, H = window.innerHeight;
+    cvs.width = W * dpr;
+    cvs.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colors = ['#ff6f5e', '#ffa724', '#3f97f0', '#2bb3a3', '#8b6cf0', '#ff6f95', '#6cbf3f', '#22a7c9'];
+    const parts = [];
+    for (let i = 0; i < 150; i++) {
+      parts.push({
+        x: W / 2 + (Math.random() - 0.5) * 160,
+        y: H * 0.44 + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 12 - 2,
+        w: 5 + Math.random() * 7,
+        h: 4 + Math.random() * 5,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.32,
+        c: colors[(Math.random() * colors.length) | 0],
+        life: 1 + Math.random() * 0.3,
+      });
+    }
+    const t0 = performance.now();
+    let last = t0;
+    function frame(t) {
+      const dt = Math.min(34, t - last);
+      last = t;
+      const k = dt / 16.7;
+      ctx.clearRect(0, 0, W, H);
+      parts.forEach(p => {
+        p.vy += 0.42 * k;
+        p.vx *= 0.994;
+        p.x += p.vx * k;
+        p.y += p.vy * k;
+        p.rot += p.vr * k;
+        p.life -= 0.007 * k;
+        if (p.life <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (t - t0 < 3600) requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, W, H);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= 最优解演示 ================= */
+  let solveToken = 0;
+
+  async function autoSolve() {
+    if (S.solving) { stopSolve(); return; }
+    if (S.won) { toast('已经完成啦，先重开一局'); return; }
+
+    const plan = currentPlan();
+    if (!plan.length) { toast('已经完成啦 🎉'); return; }
+
+    const my = ++solveToken;
+    S.solving = true;
+    S.selected = null;
+    updateSelection();
+    const btn = document.getElementById('btnSolve');
+    btn.textContent = '停止';
+    updateHUD();
+
+    const step = plan.length > 120 ? 170 : (plan.length > 40 ? 260 : 360);
+    for (const [f, t] of plan) {
+      if (!S.solving || my !== solveToken) break;
+      playMove(f, t);
+      await sleep(step);
+    }
+
+    if (my !== solveToken) return;
+    S.solving = false;
+    btn.textContent = '自动完成';
+    updateHUD();
+    updateSelection();
+  }
+  function stopSolve() {
+    solveToken++;
+    S.solving = false;
+    const btn = document.getElementById('btnSolve');
+    btn.textContent = '自动完成';
+    updateHUD();
+  }
+
+  /* ================= 重置 ================= */
+  function applyBoardHeight() {
+    const wide = window.innerWidth >= 720;
+    boardEl.style.maxHeight = Math.min(460, 96 + S.n * 40 + (wide ? 72 : 0)) + 'px';
+  }
+
+  function reset(n = S.n) {
+    stopSolve();
+    stopTimer();
+
+    S.n = n;
+    S.pegs = [Array.from({ length: n }, (_, i) => n - i), [], []];
+    S.selected = null;
+    S.moves = 0;
+    S.history = [];
+    S.won = false;
+    S.started = false;
+    S.elapsed = 0;
+    hudTime.textContent = '00:00';
+    boardEl.classList.remove('done');
+    applyBoardHeight();
+
+    layerEl.innerHTML = '';
+    S.discEls.clear();
+
+    for (let size = 1; size <= n; size++) {
+      const disc = document.createElement('div');
+      disc.className = 'disc';
+      const inner = document.createElement('div');
+      inner.className = 'discInner';
+      const studs = document.createElement('div');
+      studs.className = 'studs';
+      inner.appendChild(studs);
+      const [light, base] = DISC_COLORS[(size - 1) % DISC_COLORS.length];
+      inner.style.setProperty('--light', light);
+      inner.style.setProperty('--base', base);
+      disc.appendChild(inner);
+      layerEl.appendChild(disc);
+      S.discEls.set(size, disc);
+    }
+
+    layout(false);
+    updateHUD();
+    updateSelection();
+    layout(false);
+    overlay.classList.remove('show');
+
+    requestAnimationFrame(() => {
+      S.discEls.forEach(el => { el.style.transition = ''; });
+      layout(true);
+    });
+
+    pillsEl.querySelectorAll('.pill').forEach(b => {
+      b.classList.toggle('on', Number(b.dataset.n) === n);
+    });
+  }
+
+  /* ================= 初始化 ================= */
+  function buildSlots() {
+    for (let i = 0; i < 3; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.dataset.i = i;
+      slot.style.left = (i * 100 / 3) + '%';
+      slot.innerHTML = '<div class="rod"></div><div class="base"></div>';
+      slot.addEventListener('click', () => handleSlot(i));
+      boardEl.insertBefore(slot, layerEl);
+      slotEls.push(slot);
+    }
+    const goal = document.createElement('div');
+    goal.className = 'goal';
+    goal.textContent = '目标';
+    goal.style.left = (2.5 * 100 / 3) + '%';
+    boardEl.appendChild(goal);
+  }
+
+  function buildPills() {
+    for (let n = 3; n <= 8; n++) {
+      const b = document.createElement('button');
+      b.className = 'pill';
+      b.textContent = n;
+      b.dataset.n = n;
+      b.addEventListener('click', () => {
+        if (S.solving) stopSolve();
+        reset(n);
+        beep(700, 0.05, 'sine', 0.04);
+      });
+      pillsEl.appendChild(b);
+    }
+  }
+
+  document.getElementById('btnUndo').addEventListener('click', () => {
+    if (S.solving || S.won || !S.history.length) return;
+    const [from, to] = S.history.pop();
+    const d = S.pegs[to].pop();
+    S.pegs[from].push(d);
+    S.moves = Math.max(0, S.moves - 1);
+    layout();
+    updateHUD();
+    updateSelection();
+    beep(380, 0.06, 'sine', 0.045);
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    reset(S.n);
+    beep(520, 0.06, 'sine', 0.045);
+  });
+
+  document.getElementById('btnHint').addEventListener('click', () => {
+    if (S.solving || S.won) return;
+    const plan = currentPlan();
+    if (!plan.length) { toast('已经完成啦 🎉'); return; }
+    const [f, t] = plan[0];
+    slotEls[f].classList.add('drop');
+    slotEls[t].classList.add('drop');
+    toast(`试试：把${['左', '中', '右'][f]}柱顶端的积木移到${['左', '中', '右'][t]}柱`);
+    beep(880, 0.07, 'sine', 0.04);
+    setTimeout(() => {
+      slotEls[f].classList.remove('drop');
+      slotEls[t].classList.remove('drop');
+      updateSelection();
+    }, 1400);
+  });
+
+  document.getElementById('btnSolve').addEventListener('click', autoSolve);
+
+  document.getElementById('btnSound').addEventListener('click', e => {
+    S.sound = !S.sound;
+    e.currentTarget.textContent = S.sound ? '🔊' : '🔇';
+    if (S.sound) beep(660, 0.07, 'sine', 0.05);
+  });
+
+  document.getElementById('btnClose').addEventListener('click', () => {
+    overlay.classList.remove('show');
+    updateHUD();
+  });
+  document.getElementById('btnAgain').addEventListener('click', () => {
+    overlay.classList.remove('show');
+    reset(S.n);
+    beep(620, 0.06, 'sine', 0.045);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { S.selected = null; updateSelection(); overlay.classList.remove('show'); }
+    if (e.key >= '1' && e.key <= '3') handleSlot(Number(e.key) - 1);
+    if (e.key === 'Backspace') { e.preventDefault(); document.getElementById('btnUndo').click(); }
+    if (e.key === 'r' || e.key === 'R') reset(S.n);
+  });
+
+  let ro = null;
+  if (window.ResizeObserver) {
+    ro = new ResizeObserver(() => layout(false));
+  }
+
+  buildSlots();
+  buildPills();
+  reset(4);
+  if (ro) ro.observe(boardEl);
+  window.addEventListener('resize', () => { applyBoardHeight(); layout(false); });
+})();
+</script>
+</body>
+</html>

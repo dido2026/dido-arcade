@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html data-page-node-id="w1H060fK5p08Ooi6OPdUSe" lang="zh-CN">
+<head data-page-node-id="EsEYTmhkoIaqMwWTAJ1EcD">
+<script data-page-node-id="MT5f9dvFwcXbHqQwsQuVRq" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="R5Pjvwdolu8kImiQlt88JW" charset="utf-8">
+<meta data-page-node-id="km99VPks6xa2TlW0P5x9dY" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" name="viewport">
+<title data-page-node-id="YOve1hRXTqa67DMeVaCQPo" data-pnid-children="CUgjjUvTVG19w0tvIqxYys">挑战数独</title>
+<style data-page-node-id="uWyILmuX9E8x25pPLeuHrI" data-pnid-children="PmG8Keg7zBThNWg2s6kZIC">
+:root{
+  --bg:#f5f3ee; --card:#ffffff; --ink:#2b3440; --sub:#7d8896;
+  --line:#dcdcd4; --strong:#3a4655; --accent:#d9704c; --accent-soft:#fbe9e1;
+  --sel:#f6d9c9; --peer:#e9eef3; --same:#f3e2d3; --wrong:#d64545;
+  --given:#2b3440; --num:#1668e8; --pad-soft:#e6effd; --answer:#2e8b6b;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171a1f;--card:#22262d;--ink:#e8eaed;--sub:#9aa3ae;--line:#3a3f47;
+    --strong:#8b95a1;--accent:#e8875f;--accent-soft:#4a342a;--sel:#5a3d31;
+    --peer:#2c333c;--same:#42372e;--wrong:#ef6b6b;--given:#e8eaed;--num:#5aa2ff;--pad-soft:#26364f;--answer:#7fd1a8;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+.app{max-width:480px;margin:0 auto;padding:18px 16px 28px}
+h1{font-size:20px;margin:0 0 5px;letter-spacing:.5px}
+.sub{font-size:12px;color:var(--sub);line-height:1.7}
+.sub b{color:var(--strong);font-weight:600}
+.sub .hl{color:var(--ink);font-weight:700;font-size:13px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--sub);font-size:12px;padding:6px 9px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.seg button.on{background:var(--strong);color:#fff}
+.new-btn{border:1px solid var(--accent);background:transparent;color:var(--accent);
+  border-radius:9px;padding:7px 12px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.new-btn:active{background:var(--accent-soft)}
+.stat{flex-basis:100%;text-align:right;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:-2px}
+.stat b{color:var(--ink);font-weight:600;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1/1;background:var(--card);
+  border:2px solid var(--strong);border-radius:10px;overflow:hidden;touch-action:manipulation}
+.cell{display:flex;align-items:center;justify-content:center;position:relative;line-height:1;
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  font-size:clamp(17px,6.2vw,28px);font-weight:500;cursor:pointer}
+.cell.c9{border-right:none}
+.cell.r9{border-bottom:none}
+.cell.c3{border-right:2px solid var(--strong)}
+.cell.r3{border-bottom:2px solid var(--strong)}
+.cell.given{color:var(--given);font-weight:700}
+.cell.user{color:var(--num)}
+.cell.wrong{color:var(--wrong);font-size:clamp(21px,7.8vw,34px)}
+.cell.answer{color:var(--answer);font-weight:600}
+.cell.peer{background:var(--peer)}
+.cell.same{background:var(--same)}
+.cell.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--accent)}
+.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(3,1fr);font-size:clamp(7px,2.2vw,10px);color:var(--sub);line-height:1}
+.notes span{display:flex;align-items:center;justify-content:center}
+.coach{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:none}
+.coach-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--accent)}
+.coach-head button{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:7px;
+  padding:4px 10px;font-size:11px;font-family:inherit;cursor:pointer}
+.coach-msg{font-size:12px;color:var(--sub);line-height:1.7;margin-top:6px;min-height:20px}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:10px}
+.pad button{height:46px;border:1px solid var(--line);background:var(--card);color:var(--num);
+  border-radius:9px;font-size:20px;font-weight:600;font-family:inherit;cursor:pointer;
+  transition:transform .06s,background .15s,opacity .15s}
+.pad button:active{transform:scale(.94);background:var(--pad-soft)}
+.pad button.dim{opacity:.32}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.tools button{border:1px solid var(--line);background:var(--card);color:var(--sub);
+  border-radius:9px;padding:10px 0;font-size:11px;font-family:inherit;cursor:pointer}
+.tools button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+.links button{padding:11px 2px;border:1px solid var(--line);background:transparent;
+  color:var(--sub);border-radius:9px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.tip{margin-top:16px;font-size:12px;color:var(--sub);line-height:1.8;border-top:1px solid var(--line);padding-top:12px}
+.tip div{margin:0 0 3px}
+.mask{position:fixed;inset:0;background:rgba(20,24,30,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
+.mask.show{display:flex}
+.win{background:var(--card);border-radius:16px;padding:26px 22px;width:100%;max-width:340px;
+  text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.win h2{margin:0 0 8px;font-size:21px}
+.win .time{font-size:34px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;margin:10px 0 4px}
+.win p{font-size:13px;color:var(--sub);line-height:1.7;margin:6px 0 18px}
+.win .row{display:flex;gap:8px}
+.win .row button{flex:1;padding:11px 0;border:0;border-radius:9px;font-size:14px;
+  font-family:inherit;cursor:pointer;background:var(--strong);color:#fff}
+.win .row button.ghost{background:transparent;color:var(--sub);border:1px solid var(--line)}
+</style>
+</head>
+<body data-page-node-id="IIQ0AayzhVAwpFliqsA0KT">
+<div data-page-node-id="o3Op4FapmIP6chZRrAdgLI" class="app">
+  <h1 data-page-node-id="MaVuuwTZie9f0kjCRFDwEU"><!--pnid:DP1rHp8Pk7Ci26BbRv4Jeu-->挑战数独</h1>
+  <div data-page-node-id="9hcnaYnJnCoUX51K2I09II" class="sub"><b data-page-node-id="MqxcDVMeZKFM2pEXX2tIxa"><!--pnid:Zt1uB6IQ5ZEyIFT5kpASXP-->规则：</b><!--pnid:jEmOAdLSabbPSnx0ja3MzZ-->把 1–9 填入空格，使每一行、每一列、每个 3×3 宫内都不出现重复数字。题目给出的数字不可更改。</div>
+  <div data-page-node-id="NZGkHdJ3vlcGg3vtHnQicP" class="sub"><b data-page-node-id="f5zRkBIJ8YwQ2STy6W8MJZ"><!--pnid:RFmJDSLBkkXLmFKV9uziNq-->玩法：</b><!--pnid:LwZBfic5sA3for23M9SW5L-->点选格子后按下方数字填入，<b data-page-node-id="kGKXJdrx58sXPkK9uAJPRM" class="hl"><!--pnid:A5ZSNoh2z2jT3a32Y6J0G4-->填错会标红。</b></div>
+  <div data-page-node-id="J1S7RWTShgwSuSrviGQQbp" class="bar">
+    <div data-page-node-id="SkfQ5DvL4qTuFo4GHjroRB" class="seg" id="seg">
+      <button data-page-node-id="MYJIa5H9KMzLDqIhAWPDfU" data-d="0"><!--pnid:b1qkZgrplgE1dWJKrYPXG3-->入门</button><button data-page-node-id="FM3d7g47XHg61yHKJc6hKg" data-d="1"><!--pnid:hhZAa00Ka7L53geRlBiDD2-->简单</button><button data-page-node-id="VcqA8dDbGEq91KiamzLPuU" data-d="2"><!--pnid:srIhuNQxVZIN50ucu9duuW-->中等</button><button data-page-node-id="IOkOzbenj1dBUEh65pzrU0" data-d="3"><!--pnid:OCatUuZ08aBKx9nd2Sd8wl-->困难</button><button data-page-node-id="DAC8kxLAJUPYTOiESIOk9T" data-d="4"><!--pnid:SkGVdE3BSYULst3lZSPUzO-->专家</button>
+    </div>
+    <button data-page-node-id="INDeGVXwSU1efVgf22KIAn" class="new-btn" id="btnNew"><!--pnid:JlUXElgObNYvQSHUXMGc4D-->换一题</button>
+    <div data-page-node-id="kkaLz4MjQTHSfn3OxKUxrn" class="stat"><!--pnid:KhFGT8jB9C2a6raogUbvIJ-->用时 <b data-page-node-id="E2hIBvcbsWCkWF2X3hSCby" id="clock"><!--pnid:Z78LIE47z7VL7F9mwjk14J-->00:00</b> <span data-page-node-id="aC8i69rTyy1y0eOszjKdch" id="puzzleId"></span></div>
+  </div>
+  <div data-page-node-id="1cdxdKALB6RfUJUyzIBEcV" class="grid" id="grid"></div>
+  <div data-page-node-id="MWG6kBGaeiSisqZqulvkXN" class="coach" id="coach">
+    <div data-page-node-id="PGjUGho4G53fis0uFkcpCL" class="coach-head"><span data-page-node-id="2TMS862HKLj1SOqgBj2d13"><!--pnid:d3SMZC4Uqon0p43mvhMJQD-->教练</span><button data-page-node-id="PZkf2IVQ75ljtcfSmAEYlD" id="btnStep"><!--pnid:76qb7MLvaAKEJULm0OhZgN-->讲解一步</button></div>
+    <div data-page-node-id="qjqENPh9Zvi9pHFRcjbZKF" class="coach-msg" id="coachMsg"></div>
+  </div>
+  <div data-page-node-id="EGx9KLwfTVy0GD2sT4aDsu" class="pad" id="pad"></div>
+  <div data-page-node-id="aXEDhOaLcYnyAuqTeVBWLj" class="tools" id="tools">
+    <button data-page-node-id="Yf9lsFoxxNqgvMhLCVHy8A" data-t="note"><!--pnid:zuCV4L1i0RbjoH3iMMpSkD-->笔记</button>
+    <button data-page-node-id="k8lXHh3SouR2iFUhCXoLDj" data-t="coach"><!--pnid:U7tc0PUVb4NCKzyzO9LzIE-->教练</button>
+    <button data-page-node-id="LFd4MPUhmKP1yDKpvzw0kI" data-t="erase"><!--pnid:vkCXSS12xEhrjUTqhRJWJ9-->擦除</button>
+    <button data-page-node-id="oRLD0y4zuJccYoOMTRDPpU" data-t="undo"><!--pnid:pt2nfFo8k7zKqWoMM3qsO4-->撤销</button>
+    <button data-page-node-id="TBjycrYiPTauW6D3vgV0zp" data-t="reset"><!--pnid:063vbIHaS7gB5LbdcfrAB0-->重开</button>
+  </div>
+  <div data-page-node-id="bD7JdzBD0yflYL1jPHVSTd" class="links">
+    <button data-page-node-id="tPNwcvJGHm6uyeA65uxFsm" id="btnShare"><!--pnid:8xO0cOrXSX1iTpSY1rID1A-->复制本题链接</button>
+    <button data-page-node-id="IOl1qvTvvszjUDHvr3LqdO" id="btnAnswer"><!--pnid:9YFMJpRbpwnljuJ6uaj87V-->直通答案</button>
+  </div>
+  <div data-page-node-id="iQYSSVmRz8KLOiezPLM5m5" class="tip">
+    <div data-page-node-id="oSwkuWlnKuOyKS8zqJT3Fb"><!--pnid:QT8eaYvQs4EbQ1bsxkGTjc-->「笔记」开启后可标记候选数。</div>
+    <div data-page-node-id="LnSYy1Qa7qPvmzkT8Pg95Y"><!--pnid:eZqknRf8lh9auRV2blPGj9-->「教练」列出当前格可填的数字，并讲解推理思路。</div>
+    <div data-page-node-id="0FPZf05PltvKNJN5hED2G4"><!--pnid:kpLbkNRhcv5qZjTFAP6qbb-->「复制本题链接」把这道题分享出去，对方任何时候打开都是同一道题。</div>
+  </div>
+</div>
+<div data-page-node-id="hKC33SmAucMTGx9HDcYF0v" class="mask" id="mask">
+  <div data-page-node-id="Ur6HRcLqFsN1YtW0Bw1lso" class="win">
+    <h2 data-page-node-id="ETaFJx96vwTNnwaQukNvMn"><!--pnid:eftFD09D86VSSPgxnFqQ4j-->完成</h2>
+    <div data-page-node-id="lf2hf1MKcbSv8gLw3vTvf3" class="time" id="winTime"><!--pnid:sk3n5gPzTWBBb6vgEAd0Is-->00:00</div>
+    <p data-page-node-id="dlrRiHi4nwKHx1qbkgbKrn" id="winDesc"></p>
+    <div data-page-node-id="55yrK0chIQoQfdHfMK40lw" class="row">
+      <button data-page-node-id="gmpovobkIoruPO5aIi5QOO" id="btnAgain"><!--pnid:aDMYPWgdhg6qBoraEmt9Zh-->再来一局</button>
+      <button data-page-node-id="KOPhkA8T8htlQScbli6go0" class="ghost" id="btnClose"><!--pnid:JMcsYtcHFBU9jcIh1V0Y6D-->关闭</button>
+    </div>
+  </div>
+</div>
+<script data-page-node-id="zZL2sWTV0cN3JTJYaYuctA" data-pnid-children="yf2zOMH67icz8yhunOA5xS">
+'use strict';
+
+/* ---------- 可复现随机数 ---------- */
+function hashStr(s){
+  var h=2166136261>>>0;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+  return h>>>0;
+}
+function mulberry32(a){
+  return function(){
+    a=(a+0x6D2B79F5)|0;
+    var t=Math.imul(a^(a>>>15),1|a);
+    t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function shuffle(arr,rnd){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j=Math.floor(rnd()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;
+  }
+  return a;
+}
+
+/* ---------- 数独生成 ---------- */
+function valid(g,r,c,n){
+  for(var i=0;i<9;i++){
+    if(g[r*9+i]===n)return false;
+    if(g[i*9+c]===n)return false;
+  }
+  var br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+  for(var a=0;a<3;a++)for(var b=0;b<3;b++){
+    if(g[(br+a)*9+bc+b]===n)return false;
+  }
+  return true;
+}
+function makeSolution(rnd){
+  var g=new Array(81).fill(0);
+  function fill(pos){
+    if(pos===81)return true;
+    var r=Math.floor(pos/9),c=pos%9;
+    var nums=shuffle([1,2,3,4,5,6,7,8,9],rnd);
+    for(var k=0;k<9;k++){
+      var n=nums[k];
+      if(valid(g,r,c,n)){g[pos]=n;if(fill(pos+1))return true;g[pos]=0;}
+    }
+    return false;
+  }
+  fill(0);
+  return g;
+}
+function countSolutions(grid,limit){
+  var g=grid.slice(),count=0;
+  function dfs(){
+    if(count>=limit)return;
+    var best=-1,bestCand=null;
+    for(var i=0;i<81;i++){
+      if(g[i]===0){
+        var r=Math.floor(i/9),c=i%9,cand=[];
+        for(var n=1;n<=9;n++)if(valid(g,r,c,n))cand.push(n);
+        if(cand.length===0)return;
+        if(bestCand===null||cand.length<bestCand.length){
+          best=i;bestCand=cand;if(cand.length===1)break;
+        }
+      }
+    }
+    if(best===-1){count++;return;}
+    for(var k=0;k<bestCand.length;k++){
+      g[best]=bestCand[k];dfs();g[best]=0;
+      if(count>=limit)return;
+    }
+  }
+  dfs();
+  return count;
+}
+function makePuzzle(sol,targetClues,rnd){
+  var p=sol.slice();
+  var order=shuffle(Array.from({length:81},function(_,i){return i;}),rnd);
+  var clues=81;
+  for(var k=0;k<order.length;k++){
+    if(clues<=targetClues)break;
+    var i=order[k],keep=p[i];
+    p[i]=0;
+    if(countSolutions(p,2)!==1)p[i]=keep;else clues--;
+  }
+  return p;
+}
+
+/* ---------- 游戏状态 ---------- */
+var LEVELS=[
+  {name:'入门',clues:46},
+  {name:'简单',clues:40},
+  {name:'中等',clues:35},
+  {name:'困难',clues:30},
+  {name:'专家',clues:26}
+];
+var state={
+  level:2,seed:0,solution:null,puzzle:null,board:null,
+  notes:null,given:null,sel:-1,noteMode:false,coach:false,
+  coachMsg:'',history:[],seconds:0,timer:null,done:false,
+  answerView:false,savedBoard:null,savedNotes:null
+};
+function fmt(s){
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function todayKey(){
+  var d=new Date(),p=function(n){return String(n).padStart(2,'0');};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function readURL(){
+  var q=new URLSearchParams(location.search);
+  var s=parseInt(q.get('s'),10),d=parseInt(q.get('d'),10);
+  state.level=(d>=0&&d<=4)?d:2;
+  state.seed=(Number.isFinite(s)&&s>0)?(s>>>0):hashStr(todayKey());
+}
+function writeURL(){
+  try{
+    var q=new URLSearchParams(location.search);
+    q.set('s',String(state.seed));q.set('d',String(state.level));
+    history.replaceState(null,'',location.pathname+'?'+q.toString());
+  }catch(e){}
+}
+function newPuzzle(){
+  state.seed=(Math.floor(Math.random()*4294967295)>>>0)||1;
+  writeURL();startGame();
+}
+function isSolved(){
+  for(var i=0;i<81;i++)if(state.board[i]!==state.solution[i])return false;
+  return true;
+}
+function startGame(){
+  var rnd=mulberry32((state.seed ^ Math.imul(state.level,0x9E3779B9))>>>0);
+  var sol=makeSolution(rnd);
+  var puz=makePuzzle(sol,LEVELS[state.level].clues,rnd);
+  state.solution=sol;state.puzzle=puz;
+  state.board=puz.slice();
+  state.given=puz.map(function(v){return v!==0;});
+  state.notes=Array.from({length:81},function(){return new Set();});
+  state.sel=-1;state.history=[];state.seconds=0;
+  state.done=false;state.noteMode=false;state.answerView=false;
+  state.savedBoard=null;state.savedNotes=null;
+  state.coachMsg=state.coach?'点选一个空格，教练会列出这一格可填的数字。':'';
+  clearInterval(state.timer);
+  state.timer=setInterval(function(){
+    if(!state.done){state.seconds++;renderClock();}
+  },1000);
+  renderAll();
+}
+
+/* ---------- 渲染 ---------- */
+function renderClock(){
+  var el=document.getElementById('clock');
+  if(el)el.textContent=fmt(state.seconds);
+}
+function renderSeg(){
+  document.querySelectorAll('#seg button').forEach(function(b){
+    b.classList.toggle('on',Number(b.dataset.d)===state.level);
+  });
+  var id=document.getElementById('puzzleId');
+  if(id)id.textContent='· 题号 '+String(state.seed%10000).padStart(4,'0');
+  var nb=document.querySelector('#tools button[data-t="note"]');
+  if(nb)nb.classList.toggle('on',state.noteMode);
+  var cb=document.querySelector('#tools button[data-t="coach"]');
+  if(cb)cb.classList.toggle('on',state.coach);
+  var ab=document.getElementById('btnAnswer');
+  if(ab)ab.textContent=state.answerView?'返回我的盘面':'直通答案';
+  var m=document.getElementById('mask');
+  if(m)m.classList.remove('show');
+}
+function renderPad(){
+  var dim={};
+  if(state.coach&&!state.answerView&&state.sel>=0&&state.board[state.sel]===0){
+    var cs=candidates(state.sel);
+    for(var n=1;n<=9;n++)if(cs.indexOf(n)<0)dim[n]=true;
+  }
+  document.querySelectorAll('#pad button').forEach(function(b){
+    b.classList.toggle('dim',!!dim[Number(b.dataset.n)]);
+  });
+}
+function renderCoach(){
+  var bar=document.getElementById('coach');
+  if(!bar)return;
+  bar.style.display=state.coach?'block':'none';
+  var el=document.getElementById('coachMsg');
+  if(el)el.textContent=state.coachMsg;
+}
+function renderGrid(){
+  var grid=document.getElementById('grid'),html='';
+  var selV=state.sel>=0?state.board[state.sel]:0;
+  var sr=state.sel>=0?Math.floor(state.sel/9):-1;
+  var sc=state.sel>=0?state.sel%9:-1;
+  for(var i=0;i<81;i++){
+    var r=Math.floor(i/9),c=i%9,v=state.board[i];
+    var cls=['cell'];
+    if(c===8)cls.push('c9');else if(c===2||c===5)cls.push('c3');
+    if(r===8)cls.push('r9');else if(r===2||r===5)cls.push('r3');
+    if(state.sel>=0){
+      var sameBox=Math.floor(r/3)===Math.floor(sr/3)&&Math.floor(c/3)===Math.floor(sc/3);
+      if(r===sr||c===sc||sameBox)cls.push('peer');
+    }
+    if(selV>0&&v===selV&&i!==state.sel)cls.push('same');
+    if(i===state.sel)cls.push('sel');
+    var inner='';
+    if(v!==0){
+      if(state.answerView&&!state.given[i])cls.push('answer');
+      else cls.push(state.given[i]?'given':'user');
+      if(!state.given[i]&&!state.answerView&&v!==state.solution[i])cls.push('wrong');
+      inner='<span>'+v+'</span>';
+    }else if(state.notes[i].size>0){
+      var n='';
+      for(var k=1;k<=9;k++)n+='<span>'+(state.notes[i].has(k)?k:'')+'</span>';
+      inner='<div class="notes">'+n+'</div>';
+    }
+    html+='<div class="'+cls.join(' ')+'" data-i="'+i+'">'+inner+'</div>';
+  }
+  grid.innerHTML=html;
+  renderPad();
+}
+function renderAll(){renderSeg();renderClock();renderGrid();renderCoach();}
+
+/* ---------- 教练 ---------- */
+function candidates(i){
+  var r=Math.floor(i/9),c=i%9,out=[];
+  for(var n=1;n<=9;n++)if(valid(state.board,r,c,n))out.push(n);
+  return out;
+}
+function whyWrong(i,n){
+  var r=Math.floor(i/9),c=i%9,k,a,b,j;
+  for(k=0;k<9;k++){j=r*9+k;if(j!==i&&state.board[j]===n)return n+' 不能填这里：本行已经有了 '+n+'。';}
+  for(k=0;k<9;k++){j=k*9+c;if(j!==i&&state.board[j]===n)return n+' 不能填这里：本列已经有了 '+n+'。';}
+  var br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+  for(a=0;a<3;a++)for(b=0;b<3;b++){
+    j=(br+a)*9+bc+b;
+    if(j!==i&&state.board[j]===n)return n+' 不能填这里：所在 3×3 宫已经有了 '+n+'。';
+  }
+  return n+' 不违反当前的行列宫规则，但会让后面无解，换一个数字试试。';
+}
+function describeCell(i){
+  if(state.given[i])return '这一格是题目给定的数字，不能修改。';
+  if(state.board[i]!==0)return '这一格已填 '+state.board[i]+'。想改的话先按「擦除」。';
+  var cs=candidates(i);
+  var pos='第 '+(Math.floor(i/9)+1)+' 行第 '+(i%9+1)+' 列';
+  if(cs.length===0)return pos+'目前没有可填的数字，说明前面有填错的地方。';
+  if(cs.length===1)return pos+'只能填 '+cs[0]+'：其余 8 个数字都已被同行、同列或同宫排除。';
+  return pos+'可填：'+cs.join('、')+'。键盘上变淡的数字当前不可填。';
+}
+function coachStep(){
+  var i,cs;
+  for(i=0;i<81;i++){
+    if(state.board[i]===0){
+      cs=candidates(i);
+      if(cs.length===1){
+        state.sel=i;
+        state.coachMsg='讲解：第 '+(Math.floor(i/9)+1)+' 行第 '+(i%9+1)+' 列只能填 '+cs[0]+
+          '。同行、同列、同宫里已经出现了另外 8 个数字，所以这一格没有别的选择。';
+        renderGrid();renderCoach();return;
+      }
+    }
+  }
+  state.coachMsg='暂时没有「唯一候选」的格子。试试用「笔记」把每格候选数标出来，再找某一行、某一列或某一宫里只出现一次的数字。';
+  renderCoach();
+}
+function selectCell(i){
+  state.sel=i;
+  if(state.coach)state.coachMsg=describeCell(i);
+  renderGrid();renderCoach();
+}
+
+/* ---------- 操作 ---------- */
+function pushHistory(i){
+  state.history.push({i:i,v:state.board[i],notes:new Set(state.notes[i])});
+  if(state.history.length>200)state.history.shift();
+}
+function inputNumber(n){
+  if(state.done||state.answerView||state.sel<0||state.given[state.sel])return;
+  var i=state.sel;
+  if(state.noteMode&&state.board[i]!==0)return;
+  pushHistory(i);
+  if(state.noteMode){
+    var s=new Set(state.notes[i]);
+    if(s.has(n))s.delete(n);else s.add(n);
+    state.notes[i]=s;
+  }else{
+    if(state.board[i]===n)state.board[i]=0;
+    else{state.board[i]=n;state.notes[i]=new Set();}
+    if(state.coach){
+      state.coachMsg=state.board[i]===0?'已擦除这一格。':
+        (state.board[i]===state.solution[i]?'填对了。'+describeCell(i):whyWrong(i,state.board[i]));
+    }
+  }
+  renderGrid();renderCoach();checkWin();
+}
+function erase(){
+  if(state.done||state.answerView||state.sel<0||state.given[state.sel])return;
+  pushHistory(state.sel);
+  state.board[state.sel]=0;state.notes[state.sel]=new Set();
+  if(state.coach)state.coachMsg='已擦除这一格。'+describeCell(state.sel);
+  renderGrid();renderCoach();
+}
+function undo(){
+  if(state.answerView)return;
+  var h=state.history.pop();
+  if(!h||state.given[h.i])return;
+  state.board[h.i]=h.v;state.notes[h.i]=h.notes;
+  if(state.coach)state.coachMsg='已撤销上一步。';
+  renderGrid();renderCoach();
+}
+function checkWin(){
+  if(!isSolved())return;
+  state.done=true;clearInterval(state.timer);showWin();
+}
+function showWin(){
+  document.getElementById('winTime').textContent=fmt(state.seconds);
+  document.getElementById('winDesc').textContent=
+    LEVELS[state.level].name+' · 用时 '+fmt(state.seconds);
+  document.getElementById('mask').classList.add('show');
+}
+function toggleAnswer(){
+  var mask=document.getElementById('mask');
+  if(!state.answerView){
+    state.savedBoard=state.board.slice();
+    state.savedNotes=state.notes.map(function(s){return new Set(s);});
+    state.board=state.solution.slice();
+    state.answerView=true;state.done=true;
+    clearInterval(state.timer);
+    if(mask)mask.classList.remove('show');
+    if(state.coach)state.coachMsg='这是本题的完整答案。按「返回我的盘面」可以继续自己解。';
+  }else{
+    state.board=state.savedBoard;state.notes=state.savedNotes;
+    state.savedBoard=null;state.savedNotes=null;
+    state.answerView=false;state.done=isSolved();
+    if(!state.done){
+      clearInterval(state.timer);
+      state.timer=setInterval(function(){
+        if(!state.done){state.seconds++;renderClock();}
+      },1000);
+    }
+    if(state.coach)state.coachMsg='已回到你自己的盘面，继续吧。';
+  }
+  renderAll();
+}
+function copyString(txt,ok,fail){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok,fail);
+  }else{
+    var ta=document.createElement('textarea');
+    ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');ok();}catch(e){fail();}
+    document.body.removeChild(ta);
+  }
+}
+function sharePuzzle(){
+  var b=document.getElementById('btnShare'),label='复制本题链接';
+  if(location.protocol==='file:'){
+    b.textContent='需先发布为在线链接';
+    setTimeout(function(){b.textContent=label;},2200);
+    return;
+  }
+  copyString(location.href,function(){
+    b.textContent='已复制链接';
+  },function(){
+    b.textContent='请复制地址栏链接';
+  });
+  setTimeout(function(){b.textContent=label;},2200);
+}
+function init(){
+  readURL();
+  var pad=document.getElementById('pad'),ph='';
+  for(var n=1;n<=9;n++)ph+='<button data-n="'+n+'">'+n+'</button>';
+  pad.innerHTML=ph;
+  pad.onclick=function(e){
+    var b=e.target.closest('button');if(b)inputNumber(Number(b.dataset.n));
+  };
+  document.getElementById('grid').onclick=function(e){
+    var cell=e.target.closest('.cell');
+    if(cell)selectCell(Number(cell.dataset.i));
+  };
+  document.getElementById('seg').onclick=function(e){
+    var b=e.target.closest('button');
+    if(b){state.level=Number(b.dataset.d);writeURL();startGame();}
+  };
+  document.getElementById('tools').onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    switch(b.dataset.t){
+      case 'note':state.noteMode=!state.noteMode;renderSeg();break;
+      case 'coach':
+        state.coach=!state.coach;
+        state.coachMsg=state.coach?'点选一个空格，教练会列出这一格可填的数字。':'';
+        renderSeg();renderGrid();renderCoach();break;
+      case 'erase':erase();break;
+      case 'undo':undo();break;
+      case 'reset':startGame();break;
+    }
+  };
+  document.getElementById('btnNew').onclick=newPuzzle;
+  document.getElementById('btnShare').onclick=sharePuzzle;
+  document.getElementById('btnAnswer').onclick=toggleAnswer;
+  document.getElementById('btnStep').onclick=coachStep;
+  document.getElementById('btnAgain').onclick=newPuzzle;
+  document.getElementById('btnClose').onclick=function(){
+    document.getElementById('mask').classList.remove('show');
+  };
+  writeURL();
+  startGame();
+}
+if(typeof document!=='undefined'&&document.getElementById)init();
+</script>
+</body>
+</html>
