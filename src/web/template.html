@@ -176,6 +176,17 @@
   /* 检查结果直接写在按钮上，避免遮挡内容 */
   .upd-btn.bad{color:#B4746A;border-color:rgba(180,116,106,.42);background:rgba(255,244,241,.9)}
 
+  /* 分享：和检查更新同款，但窄一点，两个并排刚好放得下 */
+  #shareBtn{min-width:44px;padding:0 8px}
+  #shareBtn::before{inset:-8px -4px}
+  /* 320 这类窄屏：整行缩一点点，保证三个元素仍在一行里 */
+  @media (max-width:339px){
+    .foot{gap:6px;font-size:10px;letter-spacing:.2px}
+    .foot .ver{font-size:10px}
+    .upd-btn{min-width:60px;padding:0 7px}
+    #shareBtn{min-width:38px;padding:0 6px}
+  }
+
   .dlg{
     position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
     padding:26px;background:rgba(63,44,34,.3);
@@ -242,6 +253,7 @@
       <span>先玩着，新游戏会陆续上屋</span>
       <span class="ver" id="verTag"></span>
       <button class="upd-btn" id="updBtn" type="button">检查更新</button>
+      <button class="upd-btn" id="shareBtn" type="button">分享</button>
     </p>
   </main>
 </div>
@@ -623,6 +635,8 @@ const MANIFEST_URLS = [
 const updBtn = document.getElementById("updBtn");
 const verTag = document.getElementById("verTag");
 if (verTag) verTag.textContent = "v" + APP_VER_NAME;
+/* 分享时优先用清单里读到的最新包地址，读不到就按当前版本号拼一个 */
+let latestApk = "";
 const dlg = document.getElementById("dlg");
 const BTN_TEXT = "检查更新";
 let updPending = null, msgTimer = null;
@@ -663,6 +677,8 @@ async function fetchManifest() {
   for (const j of all) {
     if (j && (!best || j.versionCode > best.versionCode)) best = j;
   }
+  /* 只有清单比本机新或相同时才采信它的地址，避免 CDN 给出旧清单时分享到旧包 */
+  if (best && best.url && best.versionCode >= APP_VER_CODE) latestApk = best.url;
   return best;
 }
 
@@ -713,6 +729,73 @@ if (updBtn) {
     }
   });
 }
+
+/* ================= 分享 =================
+   目的只有一个：让别人拿到 APK。
+   App 内走原生分享面板（Arcade.share 由壳注入），
+   浏览器里优先 Web Share，不支持就复制链接。 */
+const shareBtn = document.getElementById("shareBtn");
+const APK_BASE =
+  "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v";
+const SHARE_TEXT = "分享";
+let shareTimer = null;
+
+function apkUrl() {
+  return latestApk || (APK_BASE + APP_VER_NAME + ".apk");
+}
+
+function shareSay(t) {
+  if (!shareBtn) return;
+  shareBtn.textContent = t;
+  clearTimeout(shareTimer);
+  shareTimer = setTimeout(() => { shareBtn.textContent = SHARE_TEXT; }, 2200);
+}
+
+function legacyCopy(s) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = s;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, s.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+function copyText(s) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(s).then(() => true).catch(() => legacyCopy(s));
+  }
+  return Promise.resolve(legacyCopy(s));
+}
+
+async function doShare() {
+  if (!shareBtn || shareBtn.disabled) return;
+  const url = apkUrl();
+  const text = "地豆条游戏屋 v" + APP_VER_NAME + " · 十款小游戏，点开就玩\n安卓下载：" + url;
+
+  if (window.__ARCADE_APP__ && window.Arcade && typeof window.Arcade.share === "function") {
+    try { window.Arcade.share("地豆条游戏屋", text); return; } catch (e) {}
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "地豆条游戏屋", text: text });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;   // 用户自己取消，不打扰
+    }
+  }
+  shareBtn.disabled = true;
+  const ok = await copyText(url);
+  shareBtn.disabled = false;
+  shareSay(ok ? "已复制" : "失败");
+}
+
+if (shareBtn) shareBtn.addEventListener("click", doShare);
 
 document.getElementById("dlgLater").addEventListener("click", () => {
   if (updPending) markSeen(updPending.versionCode);

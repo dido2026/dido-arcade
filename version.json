@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "2.4",
-  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v2.4.apk",
-  "notes": "首页统一为站酷快乐体（补齐内嵌字形子集），版本号与「检查更新」移到页脚末行并列；检查按钮五态等宽不跳动。",
-  "publishedAt": "2026-12-09"
+  "versionCode": 16,
+  "versionName": "2.5",
+  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v2.5.apk",
+  "notes": "页脚新增「分享」按钮：App 内唤起系统分享面板，网页版走 Web Share，都不支持时复制 APK 链接。",
+  "publishedAt": "2026-12-10"
 }

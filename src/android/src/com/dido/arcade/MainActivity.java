@@ -118,6 +118,8 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient());
+        // 页面里的「分享」按钮通过这个通道唤起系统分享面板
+        web.addJavascriptInterface(new Bridge(), "Arcade");
         web.loadUrl(START_URL);
         setContentView(web);
     }
@@ -175,6 +177,31 @@ public class MainActivity extends Activity {
             startActivity(i);
         } catch (Exception e) {
             // 机器上没装浏览器：忽略，页面提示已经给过了
+        }
+    }
+
+    /**
+     * 页面里点「分享」时调用：把标题和文案交给系统分享面板，
+     * 用户在面板里自己选微信、QQ、短信还是别的。
+     * 只暴露这一个方法，且页面来自本地 assets，不存在被外部页面注入的风险。
+     */
+    private class Bridge {
+        @android.webkit.JavascriptInterface
+        public void share(final String title, final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("text/plain");
+                        i.putExtra(Intent.EXTRA_SUBJECT, title == null ? "" : title);
+                        i.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+                        startActivity(Intent.createChooser(i, "分享"));
+                    } catch (Exception e) {
+                        // 没有可用的分享目标：忽略，页面上的链接还能手动复制
+                    }
+                }
+            });
         }
     }
 

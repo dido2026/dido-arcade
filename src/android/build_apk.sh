@@ -29,7 +29,7 @@ zip -q app-dex.apk assets/index.html
 
 # 5) 对齐 + 签名
 "$BT/zipalign" -f 4 app-dex.apk app-aligned.apk
-OUT="/tmp/apkbuild/游戏屋_v2.0.apk"
+OUT="/tmp/apkbuild/游戏屋_v2.5.apk"
 "$BT/apksigner" sign --ks dido-arcade.keystore --ks-pass pass:dido2026 \
   --key-pass pass:dido2026 --ks-key-alias dido --v1-signing-enabled true \
   --v2-signing-enabled true --v3-signing-enabled true \
