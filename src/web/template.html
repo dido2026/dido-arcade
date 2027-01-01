@@ -722,16 +722,27 @@ function hideDlg() {
   dlg.setAttribute("aria-hidden", "true");
 }
 
-/* 下载交给系统浏览器：浏览器自己会下 APK 并唤起安装，
-   比在 WebView 里接 DownloadListener 稳。App 内走自定义协议，
-   由壳转发给 Intent.ACTION_VIEW。 */
+/* App 内直接由壳下载并唤起安装，不再跳浏览器；
+   老版本壳没有 downloadUpdate 方法，退回 dido:// 交给它自己处理。
+   普通浏览器里还是当普通链接用。 */
 function goDownload(url) {
-  if (window.__ARCADE_APP__) {
+  if (window.__ARCADE_APP__ && window.Arcade && typeof window.Arcade.downloadUpdate === "function") {
+    window.Arcade.downloadUpdate(url);
+  } else if (window.__ARCADE_APP__) {
     location.href = "dido://download?u=" + encodeURIComponent(url);
   } else {
-    location.href = url;   // 浏览器里直接当普通链接用
+    location.href = url;
   }
 }
+
+/* ===== App 内下载的进度与结果，壳通过这两个函数回传 =====
+   进度只显示百分比，宽度不超过「检查更新」四个字，页脚不会抖。 */
+window.__onUpdProg = function (pct) {
+  say(pct > 0 ? (pct >= 100 ? "100%" : pct + "%") : "下载中", false, true);
+};
+window.__onUpdMsg = function (ok, msg) {
+  say(ok ? "下载完成" : (msg || "下载失败"), !ok);
+};
 
 if (updBtn) {
   updBtn.addEventListener("click", async () => {

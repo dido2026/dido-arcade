@@ -49,6 +49,13 @@ public class MainActivity extends Activity {
     private WebView web;
     private boolean fellBack = false;
 
+    /* ===== App 内直接下载更新（v2.7 起不再跳浏览器） ===== */
+    private final java.util.concurrent.atomic.AtomicBoolean dlBusy =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+    private volatile int dlPct = 0;
+    private volatile boolean waitingPerm = false;      // 正等用户去系统设置里放开「安装未知应用」
+    private volatile String pendingUpdateUrl = null;
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle state) {
@@ -150,8 +157,8 @@ public class MainActivity extends Activity {
 
 
     /**
-     * 页面里只有两类外跳：dido://download?u=... 用来把 APK 下载交给系统浏览器，
-     * 以及普通 http(s) 外链。两者都交给外部应用处理，WebView 自己不导航。
+     * 页面里的外跳：dido://download?u=... 由本应用自己下载并安装（v2.7 起不再交浏览器），
+     * 普通 http(s) 外链仍交给外部应用处理，WebView 自己不导航。
      */
     private boolean handleUrl(Uri uri) {
         if (uri == null) return false;
@@ -160,7 +167,7 @@ public class MainActivity extends Activity {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
         if ("dido".equals(scheme)) {
             String u = uri.getQueryParameter("u");
-            if (u != null && u.length() > 0) openExternal(Uri.parse(u));
+            if (u != null && u.length() > 0) startUpdateDownload(u);
             return true;
         }
         if ("http".equals(scheme) || "https".equals(scheme)) {
@@ -180,12 +187,205 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* ===================== 应用内下载更新 + 调起安装 ===================== */
+
+    /** 页面回调：进度与结果都写回页脚那个「检查更新」按钮。 */
+    private void jsEval(final String js) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web == null) return;
+                try { web.evaluateJavascript(js, null); } catch (Exception e) {}
+            }
+        });
+    }
+
+    private void jsProg(final int pct) {
+        jsEval("window.__onUpdProg&&window.__onUpdProg(" + pct + ")");
+    }
+
+    private void jsMsg(final boolean ok, final String msg) {
+        String m = msg == null ? "" : msg.replace("\\", "").replace("'", "");
+        jsEval("window.__onUpdMsg&&window.__onUpdMsg(" + (ok ? "true" : "false") + ",'" + m + "')");
+    }
+
+    /** 有安装权限就直接开下；Android 8+ 没权限先去系统设置要一下。 */
+    private void startUpdateDownload(final String rawUrl) {
+        if (rawUrl == null) return;
+        final String url = rawUrl.trim();
+        if (!(url.startsWith("https://") || url.startsWith("http://"))) {
+            jsMsg(false, "地址不对");
+            return;
+        }
+        if (!dlBusy.compareAndSet(false, true)) { jsProg(dlPct); return; }
+
+        if (Build.VERSION.SDK_INT >= 26) {
+            boolean okPerm;
+            try { okPerm = getPackageManager().canRequestPackageInstalls(); }
+            catch (Exception e) { okPerm = true; }
+            if (!okPerm) {
+                dlBusy.set(false);
+                pendingUpdateUrl = url;
+                waitingPerm = true;
+                try {
+                    Intent i = new Intent(
+                            android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName()));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    waitingPerm = false;
+                    pendingUpdateUrl = null;
+                    jsMsg(false, "需要允许安装");
+                }
+                return;
+            }
+        }
+
+        dlPct = 0;
+        jsProg(0);
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() { runDownload(url); }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** 后台线程：跟随重定向把 APK 下到 cache 目录，边下边报进度。 */
+    private void runDownload(String url) {
+        final java.io.File tmp = new java.io.File(getCacheDir(), "update.apk.tmp");
+        final java.io.File out = new java.io.File(getCacheDir(), "update.apk");
+        java.net.HttpURLConnection c = null;
+        java.io.InputStream in = null;
+        java.io.FileOutputStream fo = null;
+        try {
+            String cur = url;
+            int code = 0;
+            for (int hop = 0; hop < 6; hop++) {
+                java.net.URL u = new java.net.URL(cur);
+                c = (java.net.HttpURLConnection) u.openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setRequestProperty("User-Agent", "DidoArcade-Android");
+                c.setRequestProperty("Accept", "*/*");
+                code = c.getResponseCode();
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String loc = c.getHeaderField("Location");
+                    c.disconnect();
+                    c = null;
+                    if (loc == null) break;
+                    cur = new java.net.URL(u, loc).toString();
+                    continue;
+                }
+                break;
+            }
+            if (c == null || code != 200) throw new java.io.IOException("http " + code);
+
+            long total = -1;
+            try { total = c.getContentLength(); } catch (Exception e) {}
+            in = c.getInputStream();
+            fo = new java.io.FileOutputStream(tmp);
+            byte[] buf = new byte[16384];
+            long done = 0;
+            int lastPct = -1;
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                fo.write(buf, 0, n);
+                done += n;
+                if (total > 0) {
+                    int pct = (int) (done * 100 / total);
+                    if (pct > 100) pct = 100;
+                    if (pct > lastPct) {
+                        lastPct = pct;
+                        dlPct = pct;
+                        jsProg(pct);
+                    }
+                }
+            }
+            fo.flush();
+            fo.close();
+            fo = null;
+            in.close();
+            in = null;
+            if (done <= 0) throw new java.io.IOException("empty");
+
+            if (out.exists()) out.delete();
+            if (!tmp.renameTo(out)) throw new java.io.IOException("rename");
+            tmp.delete();
+
+            // APK 就是个 zip，头两字节必须是 PK，挡住下到一半或下到错误页的情况
+            java.io.RandomAccessFile raf = new java.io.RandomAccessFile(out, "r");
+            int b0 = raf.read(), b1 = raf.read();
+            raf.close();
+            if (b0 != 'P' || b1 != 'K') throw new java.io.IOException("not apk");
+
+            dlBusy.set(false);
+            dlPct = 100;
+            jsProg(100);
+            jsMsg(true, null);
+            installApk(out);
+        } catch (Exception e) {
+            try { if (fo != null) fo.close(); } catch (Exception ignored) {}
+            try { if (in != null) in.close(); } catch (Exception ignored) {}
+            if (c != null) c.disconnect();
+            tmp.delete();
+            dlBusy.set(false);
+            jsMsg(false, "下载失败");
+        }
+    }
+
+    /** 用我们自己的 ContentProvider 把 cache 里的 APK 交给系统安装器。 */
+    private void installApk(java.io.File f) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(Uri.parse("content://com.dido.arcade.files/update.apk"),
+                    "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(i);
+        } catch (Exception e) {
+            jsMsg(false, "无法安装");
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!waitingPerm) return;
+        waitingPerm = false;
+        boolean ok = false;
+        if (Build.VERSION.SDK_INT < 26) {
+            ok = true;
+        } else {
+            try { ok = getPackageManager().canRequestPackageInstalls(); }
+            catch (Exception e) { ok = true; }
+        }
+        String u = pendingUpdateUrl;
+        pendingUpdateUrl = null;
+        if (ok && u != null) {
+            startUpdateDownload(u);        // 用户放开了权限，回来接着下
+        } else {
+            jsMsg(false, "需要允许安装");
+        }
+    }
+
     /**
      * 页面里点「分享」时调用：把标题和文案交给系统分享面板，
      * 用户在面板里自己选微信、QQ、短信还是别的。
      * 只暴露这一个方法，且页面来自本地 assets，不存在被外部页面注入的风险。
      */
     private class Bridge {
+        /** 页面检查到新版后调用：由应用自己下载 APK 并唤起安装，全程不出应用。 */
+        @android.webkit.JavascriptInterface
+        public void downloadUpdate(final String url) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() { startUpdateDownload(url); }
+            });
+        }
+
         @android.webkit.JavascriptInterface
         public void share(final String title, final String text) {
             runOnUiThread(new Runnable() {
