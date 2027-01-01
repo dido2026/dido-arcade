@@ -1,7 +1,7 @@
 {
-  "versionCode": 21,
-  "versionName": "3.0",
-  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v3.0.apk",
-  "notes": "新增第 12 款游戏「魔方工坊」：3D 魔方，支持拖动转面、打乱、撤销与重置。",
+  "versionCode": 22,
+  "versionName": "3.1",
+  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v3.1.apk",
+  "notes": "魔方工坊顶部标题移到居中，不再被左上角「大厅」按钮遮挡；其余 11 款游戏复查无遮挡。",
   "publishedAt": "2027-01-01"
 }

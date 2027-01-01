@@ -51,6 +51,14 @@ SCHULTE_CSS = (
     '#game.on{padding-top:52px}'
 )
 
+# ---------------- 魔方工坊：标题居中 ----------------
+# 左上角本来被大厅按钮压着，把品牌标题挪到顶栏正中，右上角音效/帮助靠右
+CUBE_CSS = (
+    ".topbar{position:relative}"
+    ".brand{position:absolute;left:50%;transform:translateX(-50%);justify-content:center;white-space:nowrap}"
+    ".top-actions{margin-left:auto}"
+)
+
 # ---------------- 霓虹打砖块：HUD 分数行右移 ----------------
 # 左上角 SCORE 被大厅按钮压住 -> 分数块整体右移，按钮独占最左端
 BRICKS_CSS = (
@@ -193,6 +201,7 @@ EXTRA_CSS = {
     "sanguo": SANGUO_CSS,
     "schulte": SCHULTE_CSS,
     "bricks": BRICKS_CSS,
+    "cube": CUBE_CSS,
 }
 
 
