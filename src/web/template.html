@@ -264,8 +264,8 @@
     <p class="dlg-sub" id="dlgSub"></p>
     <p class="dlg-note" id="dlgNote"></p>
     <div class="dlg-act">
-      <button type="button" id="dlgLater">下次</button>
-      <button type="button" id="dlgGo">马上更新</button>
+      <button type="button" id="dlgLater">以后再说</button>
+      <button type="button" id="dlgGo">去下载</button>
     </div>
   </div>
 </div>
@@ -823,7 +823,7 @@ async function doShare() {
 if (shareBtn) shareBtn.addEventListener("click", doShare);
 
 document.getElementById("dlgLater").addEventListener("click", () => {
-  hideDlg();          // 下次再说：这次不更新，下次打开 App 还会再提醒
+  hideDlg();          // 以后再说：这次不更新，下次打开 App 还会再提醒
 });
 document.getElementById("dlgGo").addEventListener("click", () => {
   const info = updPending;
@@ -832,8 +832,8 @@ document.getElementById("dlgGo").addEventListener("click", () => {
 });
 dlg.addEventListener("click", e => { if (e.target === dlg) hideDlg(); });
 
-/* 每次打开 App 都静默查一次：有新版本就弹窗，由用户选「马上更新」或「下次」。
-   点「下次」不记任何状态，下次打开照样提醒；检查过程本身不打扰界面。 */
+/* 每次打开 App 都静默查一次：有新版本就弹窗，由用户选「去下载」或「以后再说」。
+   点「以后再说」不记任何状态，下次打开照样提醒；检查过程本身不打扰界面。 */
 let autoBusy = false, lastAuto = 0;
 async function autoCheck() {
   if (autoBusy) return;
