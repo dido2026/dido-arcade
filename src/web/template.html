@@ -530,6 +530,27 @@ const GAMES = [
           <rect x="53" y="53" width="43" height="43" rx="12"/>
         </g>
       </svg>`
+  },
+  {
+    id: "superad", name: "超级冒险", fit: 1,
+    t1: "#FF8E7A", t2: "#D8382F", mark: "#8E1F1A", shadow: "rgba(216,56,47,.55)",
+    art: `
+      <svg viewBox="0 0 100 100">
+        <g fill="#fff">
+          <rect x="6"  y="58" width="44" height="19" rx="4"/>
+          <rect x="50" y="58" width="44" height="19" rx="4" opacity=".62"/>
+          <rect x="6"  y="39" width="44" height="19" rx="4" opacity=".62"/>
+          <rect x="50" y="39" width="44" height="19" rx="4"/>
+        </g>
+        <g fill="none" stroke="var(--mark)" stroke-opacity=".16" stroke-width="1.6">
+          <rect x="6"  y="58" width="44" height="19" rx="4"/>
+          <rect x="50" y="58" width="44" height="19" rx="4"/>
+          <rect x="6"  y="39" width="44" height="19" rx="4"/>
+          <rect x="50" y="39" width="44" height="19" rx="4"/>
+        </g>
+        <circle cx="50" cy="19" r="10" fill="#fff" opacity=".95"/>
+        <rect x="46.5" y="12" width="7" height="14" rx="3.5" fill="var(--mark)" opacity=".32"/>
+      </svg>`
   }
 ];
 
@@ -776,7 +797,7 @@ function copyText(s) {
 async function doShare() {
   if (!shareBtn || shareBtn.disabled) return;
   const url = apkUrl();
-  const text = "地豆条游戏屋 v" + APP_VER_NAME + " · 十款小游戏，点开就玩\n安卓下载：" + url;
+  const text = "地豆条游戏屋 v" + APP_VER_NAME + " · " + GAMES.length + " 款小游戏，点开就玩\n安卓下载：" + url;
 
   if (window.__ARCADE_APP__ && window.Arcade && typeof window.Arcade.share === "function") {
     try { window.Arcade.share("地豆条游戏屋", text); return; } catch (e) {}

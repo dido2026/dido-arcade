@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "2.5",
-  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v2.5.apk",
-  "notes": "页脚新增「分享」按钮：App 内唤起系统分享面板，网页版走 Web Share，都不支持时复制 APK 链接。",
-  "publishedAt": "2026-12-10"
+  "versionCode": 17,
+  "versionName": "2.6",
+  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v2.6.apk",
+  "notes": "新增第 11 款游戏「超级冒险」（马里奥风横版跳跃，支持触屏按键），升至 v2.6。",
+  "publishedAt": "2027-01-01"
 }
