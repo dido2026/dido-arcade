@@ -127,7 +127,7 @@ tpl = tpl.replace('<script>\n/* 游戏清单', DATA_JS + '<script>\n/* 游戏清
 # ---------- 4. 点击卡片进入游戏 ----------
 OLD_CLICK = """grid.addEventListener("click", (e) => {
   const el = e.target.closest(".game");
-  if (!el || el.classList.contains("soon")) return;
+  if (!el) return;
   el.animate([{ transform: "scale(1)" }, { transform: "scale(.94)" }, { transform: "scale(1)" }],
              { duration: 260, easing: "ease-out" });
 });"""
@@ -189,7 +189,7 @@ window.addEventListener("popstate", () => {
 
 grid.addEventListener("click", (e) => {
   const el = e.target.closest(".game");
-  if (!el || el.classList.contains("soon")) return;
+  if (!el) return;
   el.animate([{ transform: "scale(1)" }, { transform: "scale(.94)" }, { transform: "scale(1)" }],
              { duration: 260, easing: "ease-out" });
   const id = el.dataset.id;
@@ -200,8 +200,8 @@ assert OLD_CLICK in tpl
 tpl = tpl.replace(OLD_CLICK, NEW_CLICK, 1)
 
 # ---------- 版本号（改版本只改这里和 AndroidManifest） ----------
-VER_CODE = '24'
-VER_NAME = '4.1'
+VER_CODE = '25'
+VER_NAME = '4.2'
 assert '__VER_CODE__' in tpl and '__VER_NAME__' in tpl
 tpl = tpl.replace('__VER_CODE__', VER_CODE).replace('__VER_NAME__', VER_NAME)
 

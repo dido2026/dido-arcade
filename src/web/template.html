@@ -130,26 +130,6 @@
     max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
 
-  .soon .tile{
-    background:linear-gradient(160deg, rgba(255,244,233,.95), rgba(255,255,255,.75));
-    box-shadow:0 10px 18px -16px rgba(120,80,60,.5);
-    border:2px dashed rgba(178,146,128,.42);
-  }
-  .soon .tile::after{display:none}
-  .soon .q{
-    font-family:"KuaiLe",system-ui,sans-serif;font-size:34px;
-    color:rgba(170,138,120,.55);position:relative;z-index:1;
-  }
-  .soon .tile::before{
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.85) 50%, transparent 62%);
-    transform:translateX(-120%);
-    animation:sheen 4.6s ease-in-out infinite;
-    animation-delay:calc(var(--i) * .5s);
-  }
-  @keyframes sheen{0%,72%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
-  .soon .gname{color:#B3A197;font-size:12px}
-
   .foot{
     margin:13px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;
     font-size:11px;color:#BCAEA5;letter-spacing:.4px;white-space:nowrap;
@@ -286,7 +266,7 @@
 </div>
 
 <script>
-/* 游戏清单：加游戏只在这里加一条，数量与空位自动算
+/* 游戏清单：加游戏只在这里加一条，数量自动算
    t1/t2 渐变两端，mark 插画深色，shadow 投影色 */
 const GAMES = [
   {
@@ -756,11 +736,6 @@ const GAMES = [
 const grid = document.getElementById("grid");
 const countEl = document.getElementById("count");
 
-function cols() {
-  const tpl = getComputedStyle(grid).gridTemplateColumns;
-  return Math.max(1, tpl.split(" ").filter(Boolean).length);
-}
-
 /* 用 DOM 逐节点创建，不用 innerHTML 拼字符串：
    插画走 SVG 解析器（DOMParser），文字一律 textContent，杜绝注入 */
 function artToNode(str) {
@@ -770,63 +745,41 @@ function artToNode(str) {
   return svg ? document.importNode(svg, true) : null;
 }
 
-function buildCard(g, i, isSoon) {
-  const el = document.createElement(isSoon ? "div" : "button");
-  el.className = isSoon ? "game soon" : "game";
-  if (isSoon) {
-    el.setAttribute("aria-hidden", "true");
-  } else {
-    el.type = "button";
-    el.dataset.id = g.id;
-    el.setAttribute("aria-label", g.name);
-  }
+function buildCard(g, i) {
+  const el = document.createElement("button");
+  el.className = "game";
+  el.type = "button";
+  el.dataset.id = g.id;
+  el.setAttribute("aria-label", g.name);
   el.style.setProperty("--i", i);
-  if (!isSoon) {
-    el.style.setProperty("--t1", g.t1);
-    el.style.setProperty("--t2", g.t2);
-    el.style.setProperty("--mark", g.mark);
-    el.style.setProperty("--shadow", g.shadow);
-  }
+  el.style.setProperty("--t1", g.t1);
+  el.style.setProperty("--t2", g.t2);
+  el.style.setProperty("--mark", g.mark);
+  el.style.setProperty("--shadow", g.shadow);
 
   const tile = document.createElement("span");
   tile.className = "tile";
-  if (isSoon) {
-    const q = document.createElement("span");
-    q.className = "q";
-    q.textContent = "?";
-    tile.appendChild(q);
-  } else {
-    const art = artToNode(g.art);
-    if (art) tile.appendChild(art);
-  }
+  const art = artToNode(g.art);
+  if (art) tile.appendChild(art);
 
   const name = document.createElement("span");
   name.className = "gname";
-  name.textContent = isSoon ? "敬请期待" : (g.label || g.name);
+  name.textContent = g.label || g.name;
 
   el.append(tile, name);
   return el;
 }
 
 function render() {
-  const n = GAMES.length, c = cols();
-  const rest = n % c;
-  let soon = (c - rest) % c;      // 补齐最后一行
-  const rows = Math.ceil(n / c);
-  if (soon === 0) soon = rows >= 3 ? 0 : c;  // 已满 3 行就不再占位，保证一屏放下
-  else if (soon < 2) soon += c;   // 只剩一个空位会变成“孤岛”，再补一行
-
   const frag = document.createDocumentFragment();
-  GAMES.forEach((g, i) => frag.appendChild(buildCard(g, i, false)));
-  for (let k = 0; k < soon; k++) frag.appendChild(buildCard(null, n + k, true));
-
+  GAMES.forEach((g, i) => frag.appendChild(buildCard(g, i)));
   grid.replaceChildren(frag);
-  countEl.textContent = `${n} 款`;
+  countEl.textContent = `${GAMES.length} 款`;
 }
 
 grid.addEventListener("click", (e) => {
   const el = e.target.closest(".game");
-  if (!el || el.classList.contains("soon")) return;
+  if (!el) return;
   el.animate([{ transform: "scale(1)" }, { transform: "scale(.94)" }, { transform: "scale(1)" }],
              { duration: 260, easing: "ease-out" });
 });

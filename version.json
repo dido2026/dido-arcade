@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "4.1",
-  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v4.1.apk",
-  "notes": "消消乐、倒水加提示按钮；数字一笔画数字放大并可选难度；找不同改为两幅风景插画并可选择难度；更新弹窗下载时显示进度条，到 100% 再安装。",
+  "versionCode": 25,
+  "versionName": "4.2",
+  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v4.2.apk",
+  "notes": "首页去掉「敬请期待」占位小格；数字一笔画、藏哪了、消消乐、五子棋、贪吃蛇、找不同、泡泡龙、倒水八款新增「玩法」说明按钮。",
   "publishedAt": "2027-01-01"
 }
