@@ -264,8 +264,8 @@
     <p class="dlg-sub" id="dlgSub"></p>
     <p class="dlg-note" id="dlgNote"></p>
     <div class="dlg-act">
-      <button type="button" id="dlgLater">以后再说</button>
-      <button type="button" id="dlgGo">去下载</button>
+      <button type="button" id="dlgLater">下次</button>
+      <button type="button" id="dlgGo">马上更新</button>
     </div>
   </div>
 </div>
@@ -703,13 +703,6 @@ async function fetchManifest() {
   return best;
 }
 
-function seenCode() {
-  try { return +(localStorage.getItem("arcade_seen_ver") || 0); } catch (e) { return 0; }
-}
-function markSeen(c) {
-  try { localStorage.setItem("arcade_seen_ver", String(c)); } catch (e) {}
-}
-
 function showDlg(info) {
   document.getElementById("dlgSub").textContent =
     "v" + info.versionName + " 已经放出来了，装上就好，玩过的进度都还在。";
@@ -830,23 +823,35 @@ async function doShare() {
 if (shareBtn) shareBtn.addEventListener("click", doShare);
 
 document.getElementById("dlgLater").addEventListener("click", () => {
-  if (updPending) markSeen(updPending.versionCode);
-  hideDlg();
+  hideDlg();          // 下次再说：这次不更新，下次打开 App 还会再提醒
 });
 document.getElementById("dlgGo").addEventListener("click", () => {
-  if (updPending) { markSeen(updPending.versionCode); goDownload(updPending.url); }
+  const info = updPending;
   hideDlg();
+  if (info) goDownload(info.url);
 });
 dlg.addEventListener("click", e => { if (e.target === dlg) hideDlg(); });
 
-/* 开机静默查一次：只在真有新版、且这个版本还没提示过时才打扰 */
-setTimeout(async () => {
+/* 每次打开 App 都静默查一次：有新版本就弹窗，由用户选「马上更新」或「下次」。
+   点「下次」不记任何状态，下次打开照样提醒；检查过程本身不打扰界面。 */
+let autoBusy = false, lastAuto = 0;
+async function autoCheck() {
+  if (autoBusy) return;
+  const now = Date.now();
+  if (now - lastAuto < 4000) return;      // 打开瞬间会连触发两次，压一下
+  lastAuto = now;
+  autoBusy = true;
   const j = await fetchManifest();
-  if (j && j.versionCode > APP_VER_CODE && j.versionCode !== seenCode()) {
-    updPending = j;
-    showDlg(j);
-  }
-}, 2200);
+  autoBusy = false;
+  if (!j || j.versionCode <= APP_VER_CODE) return;
+  updPending = j;
+  if (!dlg.classList.contains("on")) showDlg(j);
+}
+setTimeout(autoCheck, 2200);
+/* 热启动（从后台切回来，页面没重建）时也补查一次 */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") autoCheck();
+});
 </script>
 </body>
 </html>
