@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "4.2",
-  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v4.2.apk",
-  "notes": "首页去掉「敬请期待」占位小格；数字一笔画、藏哪了、消消乐、五子棋、贪吃蛇、找不同、泡泡龙、倒水八款新增「玩法」说明按钮。",
+  "versionCode": 26,
+  "versionName": "4.3",
+  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v4.3.apk",
+  "notes": "修复「找不同」已找到计数：原先按差异序号算长度，乱序找到时会多算甚至提前过关，现按实际找到的处数统计。",
   "publishedAt": "2027-01-01"
 }

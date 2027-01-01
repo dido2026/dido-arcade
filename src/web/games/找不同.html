@@ -433,8 +433,13 @@
   }
 
   // ---------- 交互 ----------
+  // found 以“差异序号”为下标，乱序找到时 found.length 会偏大，必须数 true 的个数
+  function foundCount(){
+    var c=0;for(var i=0;i<diffs.length;i++)if(found[i])c++;
+    return c;
+  }
   function hit(cv,e){
-    if(found.length>=diffs.length)return;
+    if(foundCount()>=diffs.length)return;
     var rc=cv.getBoundingClientRect();
     var nx=(e.clientX-rc.left)/rc.width, ny=(e.clientY-rc.top)/rc.height;
     var m=Math.min(rc.width,rc.height);
@@ -445,14 +450,15 @@
       var rr=Math.max(d.r*m*1.5,m*0.058);
       if(dx*dx+dy*dy<=rr*rr){
         found[i]=true;
-        cntEl.textContent=found.length;
-        if(found.length===diffs.length)allFound();
+        var fc=foundCount();
+        cntEl.textContent=fc;
+        if(fc===diffs.length)allFound();
         paint();
         return;
       }
     }
     // 点空了：一个小水波
-    if(found.length>=diffs.length)return;
+    if(foundCount()>=diffs.length)return;
     var seq=++rippleSeq, rp={x:nx,y:ny,r:0.02,a:0.9};
     ripples=[rp];
     paint();
