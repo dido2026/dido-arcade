@@ -218,6 +218,17 @@
   .dlg-act button:active{transform:scale(.965);opacity:.92}
   #dlgLater{background:#F4E9DC;color:#8A6F5A}
   #dlgGo{background:#8B5A3C;color:#FFF8F0;box-shadow:0 6px 16px rgba(139,90,60,.28)}
+
+  /* 应用内下载：弹窗不关，就在卡片里显示进度条 */
+  .dlg-prog{display:none;margin-top:16px}
+  .dlg.dling .dlg-prog{display:block}
+  .dlg.dling .dlg-act,.dlg.dling .dlg-note{display:none}
+  .dlg-bar{height:10px;border-radius:999px;background:#F1E1D1;overflow:hidden;
+    box-shadow:inset 0 1px 2px rgba(120,80,50,.18)}
+  .dlg-bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#FFB36B,#F2703A);
+    transition:width .18s linear}
+  .dlg-pct{margin:9px 0 0;font-size:12px;font-weight:700;color:#8A6F5A;letter-spacing:.3px}
 </style>
 </head>
 <body>
@@ -263,6 +274,10 @@
     <h3 id="dlgTitle">有新版本</h3>
     <p class="dlg-sub" id="dlgSub"></p>
     <p class="dlg-note" id="dlgNote"></p>
+    <div class="dlg-prog" id="dlgProg">
+      <div class="dlg-bar"><i id="dlgBar"></i></div>
+      <p class="dlg-pct" id="dlgPct">准备下载…</p>
+    </div>
     <div class="dlg-act">
       <button type="button" id="dlgLater">以后再说</button>
       <button type="button" id="dlgGo">去下载</button>
@@ -843,6 +858,9 @@ if (verTag) verTag.textContent = "v" + APP_VER_NAME;
 /* 分享时优先用清单里读到的最新包地址，读不到就按当前版本号拼一个 */
 let latestApk = "";
 const dlg = document.getElementById("dlg");
+const dlgBar = document.getElementById("dlgBar");
+const dlgPct = document.getElementById("dlgPct");
+const dlgNote = document.getElementById("dlgNote");
 const BTN_TEXT = "检查更新";
 let updPending = null, msgTimer = null;
 
@@ -891,11 +909,14 @@ function showDlg(info) {
   document.getElementById("dlgSub").textContent =
     "v" + info.versionName + " 已经放出来了，装上就好，玩过的进度都还在。";
   document.getElementById("dlgNote").textContent = info.notes || "";
+  dlg.classList.remove("dling");          // 新弹一次，进度条收起来
+  dlgBar.style.width = "0%";
+  dlgPct.textContent = "准备下载…";
   dlg.classList.add("on");
   dlg.setAttribute("aria-hidden", "false");
 }
 function hideDlg() {
-  dlg.classList.remove("on");
+  dlg.classList.remove("on", "dling");
   dlg.setAttribute("aria-hidden", "true");
 }
 
@@ -913,12 +934,28 @@ function goDownload(url) {
 }
 
 /* ===== App 内下载的进度与结果，壳通过这两个函数回传 =====
-   进度只显示百分比，宽度不超过「检查更新」四个字，页脚不会抖。 */
+   页脚按钮照旧显示百分比；同时更新弹窗里的进度条，弹窗等下到 100% 再关。 */
+function inDl() { return dlg.classList.contains("on") && dlg.classList.contains("dling"); }
 window.__onUpdProg = function (pct) {
   say(pct > 0 ? (pct >= 100 ? "100%" : pct + "%") : "下载中", false, true);
+  if (!dlg.classList.contains("on")) return;
+  dlg.classList.add("dling");
+  dlgBar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  dlgPct.textContent = pct <= 0 ? "正在连接下载源…"
+    : (pct >= 100 ? "下载完成，正在安装…" : "正在下载 " + pct + "%");
 };
 window.__onUpdMsg = function (ok, msg) {
   say(ok ? "下载完成" : (msg || "下载失败"), !ok);
+  if (ok) {
+    if (!dlg.classList.contains("on")) return;
+    dlg.classList.add("dling");
+    dlgBar.style.width = "100%";
+    dlgPct.textContent = "下载完成，正在安装…";
+    setTimeout(() => { if (inDl()) hideDlg(); }, 650);   // 100% 之后才收起，跳去安装
+  } else if (inDl()) {
+    dlg.classList.remove("dling");                       // 失败就留在弹窗里，可以重试
+    dlgNote.textContent = (msg || "下载失败") + "，可以再点一次「去下载」重试。";
+  }
 };
 
 if (updBtn) {
@@ -1011,10 +1048,14 @@ document.getElementById("dlgLater").addEventListener("click", () => {
 });
 document.getElementById("dlgGo").addEventListener("click", () => {
   const info = updPending;
-  hideDlg();
-  if (info) goDownload(info.url);
+  if (!info || !info.url) { hideDlg(); return; }
+  /* 点了去下载：框不关，换成进度条；壳每下一段就回调百分比 */
+  dlg.classList.add("dling");
+  dlgBar.style.width = "0%";
+  dlgPct.textContent = "正在连接下载源…";
+  goDownload(info.url);
 });
-dlg.addEventListener("click", e => { if (e.target === dlg) hideDlg(); });
+dlg.addEventListener("click", e => { if (e.target === dlg && !dlg.classList.contains("dling")) hideDlg(); });
 
 /* 每次打开 App 都静默查一次：有新版本就弹窗，由用户选「去下载」或「以后再说」。
    点「以后再说」不记任何状态，下次打开照样提醒；检查过程本身不打扰界面。 */

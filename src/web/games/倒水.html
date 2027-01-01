@@ -40,6 +40,12 @@
   .tube.sel{transform:translateY(-14px);
     box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(255,170,90,.85),0 14px 22px -10px rgba(242,112,58,.5)}
   .tube.bump{animation:bump .26s ease}
+  .tube.hint{animation:hintA .85s ease-in-out infinite}
+  .tube.hint2{animation:hintB .85s ease-in-out infinite}
+  @keyframes hintA{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),0 0 0 4px rgba(63,211,172,.92),0 14px 22px -10px rgba(37,181,143,.55)}
+    50%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),0 0 0 8px rgba(63,211,172,.35),0 14px 24px -10px rgba(37,181,143,.7)}}
+  @keyframes hintB{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),0 0 0 4px rgba(255,160,90,.95),0 14px 22px -10px rgba(242,112,58,.55)}
+    50%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),0 0 0 8px rgba(255,160,90,.38),0 14px 24px -10px rgba(242,112,58,.7)}}
   @keyframes bump{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-6px) scale(1.05)}}
   .tube:after{content:"";position:absolute;left:11%;top:9%;width:12%;height:58%;border-radius:999px;
     background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none;z-index:2}
@@ -80,6 +86,7 @@
     <span class="pill">步数 <b id="mv">0</b></span>
     <button class="btn alt" id="undoBtn" type="button">撤销</button>
     <button class="btn" id="resetBtn" type="button">重来</button>
+    <button class="btn" id="hintBtn" type="button">提示</button>
   </div>
   <div class="tubes" id="tubes"></div>
 </div>
@@ -94,7 +101,7 @@
   var CAP=4, NCOL=6;
   var tubesEl=document.getElementById("tubes"), lvEl=document.getElementById("lv"), mvEl=document.getElementById("mv");
   var toast=document.getElementById("toast"), win=document.getElementById("win"), winSub=document.getElementById("winSub");
-  var bottles=[], sel=-1, level=1, moves=0, history=[], busy=false, won=false;
+  var bottles=[], sel=-1, level=1, moves=0, history=[], busy=false, won=false, hintPair=null, hintTimer=null;
 
   function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
   function toastMsg(t){toast.textContent=t;toast.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("on")},1200)}
@@ -138,6 +145,36 @@
     return dfs(bs);
   }
 
+  // 从当前局面搜一条解，只取第一步当提示
+  function solvePath(bs,budget){
+    var seen=new Set(), nodes=0, out=null;
+    function dfs(st,path){
+      if(out)return;
+      if(++nodes>budget)return;
+      if(solvedState(st)){out=path.slice();return}
+      var k=stateKey(st); if(seen.has(k))return; seen.add(k);
+      for(var a=0;a<st.length;a++){
+        var A=st[a]; if(!A.length)continue;
+        var color=A[A.length-1],cnt=1;
+        for(var i=A.length-2;i>=0&&A[i]===color;i--)cnt++;
+        for(var b=0;b<st.length;b++){
+          if(a===b)continue;
+          var B=st[b]; if(B.length>=CAP)continue;
+          if(!B.length){ if(cnt===A.length)continue; }
+          else if(B[B.length-1]!==color)continue;
+          var mv=Math.min(cnt,CAP-B.length);
+          var ns=st.slice(); ns[a]=A.slice(0,A.length-mv); ns[b]=B.concat(new Array(mv).fill(color));
+          path.push([a,b]); dfs(ns,path); path.pop();
+          if(out)return;
+        }
+      }
+    }
+    dfs(bs,[]);
+    return out;
+  }
+
+  function clearHint(){clearTimeout(hintTimer);hintPair=null}
+
   function genLevel(){
     var colors=Math.min(NCOL,3+Math.floor((level-1)/2));
     for(var tries=0;tries<120;tries++){
@@ -174,7 +211,8 @@
       for(var i=0;i<cnt;i++,idx++){
         (function(i){
           var btn=document.createElement("button");
-          btn.type="button";btn.className="tube"+(sel===i?" sel":"")+(bumpIdx===i?" bump":"");
+          btn.type="button";btn.className="tube"+(sel===i?" sel":"")+(bumpIdx===i?" bump":"")
+            +(hintPair?(hintPair[0]===i?" hint":(hintPair[1]===i?" hint2":"")):"");
           btn.setAttribute("aria-label","瓶子 "+(i+1));
           var liq=document.createElement("div");liq.className="liq";
           var b=bottles[i];
@@ -194,6 +232,7 @@
 
   function tap(i){
     if(busy||won)return;
+    clearHint();
     if(sel<0){
       if(!bottles[i].length){toastMsg("这个瓶子是空的");return}
       if(bottles[i].every(function(c){return c===bottles[i][0]})){toastMsg("纯色的一瓶不用倒啦");return}
@@ -212,7 +251,7 @@
   }
 
   async function doPour(a,b){
-    busy=true;
+    busy=true;clearHint();
     var A=bottles[a],B=bottles[b];
     var color=A[A.length-1],cnt=1;
     for(var i=A.length-2;i>=0&&A[i]===color;i--)cnt++;
@@ -253,6 +292,7 @@
   }
 
   function start(){
+    clearHint();
     won=false;sel=-1;moves=0;history=[];busy=false;
     mvEl.textContent=0;lvEl.textContent=level;
     win.classList.remove("on");
@@ -262,10 +302,34 @@
 
   document.getElementById("undoBtn").addEventListener("click",function(){
     if(busy||!history.length){if(!history.length)toastMsg("没有可撤销的步骤");return}
+    clearHint();
     var h=history.pop();bottles=h.b;moves=h.m;won=false;sel=-1;
     mvEl.textContent=moves;win.classList.remove("on");render();
   });
   document.getElementById("resetBtn").addEventListener("click",start);
+  document.getElementById("hintBtn").addEventListener("click",function(){
+    if(busy||won)return;
+    var path=solvePath(clone(bottles),60000);
+    var mv=(path&&path.length)?path[0]:null;
+    if(!mv){
+      // 搜索超时就退回任意一步合法倒法
+      outer: for(var a=0;a<bottles.length;a++){
+        var A=bottles[a]; if(!A.length)continue;
+        var c=A[A.length-1], pure=A.every(function(x){return x===c});
+        for(var b=0;b<bottles.length;b++){
+          if(a===b)continue;
+          var B=bottles[b]; if(B.length>=CAP)continue;
+          if(!B.length){ if(pure)continue; } else if(B[B.length-1]!==c)continue;
+          mv=[a,b]; break outer;
+        }
+      }
+    }
+    if(!mv){toastMsg("颜色都归位啦");return}
+    sel=-1;hintPair=mv;render();
+    clearTimeout(hintTimer);hintTimer=setTimeout(function(){hintPair=null;render()},2600);
+    toastMsg("薄荷色的瓶倒进橙色的瓶");
+  });
+  clearHint();
   document.getElementById("nextBtn").addEventListener("click",function(){level++;win.classList.remove("on");start()});
 
   start();

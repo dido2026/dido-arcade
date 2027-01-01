@@ -20,6 +20,12 @@
   .pill{font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;background:#fff;
     box-shadow:0 3px 0 rgba(180,140,110,.18),0 8px 18px -8px rgba(150,90,50,.25)}
   .pill b{color:#F0509A;font-size:14.5px}
+  .hbtn{border:0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:.04em;
+    color:#fff;padding:6px 15px;border-radius:999px;
+    background:linear-gradient(180deg,#8FE9CD,#25B58F);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(10,110,80,.22),0 6px 12px -5px rgba(37,181,143,.6);
+    transition:transform .12s ease}
+  .hbtn:active{transform:scale(.94)}
   .wrap{flex:1;min-height:0;display:grid;place-items:center;padding:6px 10px 14px}
   #board{position:relative;width:min(94vw,calc(100vh - 168px),540px);aspect-ratio:1;
     border-radius:28px;padding:7px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
@@ -47,6 +53,13 @@
   @keyframes dropin3{0%{transform:translateY(-170%) rotate(45deg) scale(.5);opacity:0}100%{transform:rotate(45deg) scale(.8);opacity:1}}
   .cell.bad .blob{animation:bad .28s ease}
   @keyframes bad{0%,100%{transform:none}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+  .cell.hint .blob{animation:hintp .85s ease-in-out infinite}
+  @keyframes hintp{
+    0%,100%{box-shadow:inset 0 -4px 0 rgba(90,40,50,.13),inset 0 3px 0 rgba(255,255,255,.5),
+      0 0 0 3px #fff,0 0 0 6px #3FD3AC,0 6px 14px -3px rgba(37,181,143,.65)}
+    50%{box-shadow:inset 0 -4px 0 rgba(90,40,50,.13),inset 0 3px 0 rgba(255,255,255,.5),
+      0 0 0 3px #fff,0 0 0 9px rgba(63,211,172,.4),0 6px 18px -2px rgba(37,181,143,.85)}
+  }
   #toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-6px);padding:9px 18px;border-radius:999px;
     background:#4A2E24;color:#FFF6EC;font-size:13px;font-weight:700;opacity:0;pointer-events:none;
     transition:opacity .2s ease,transform .2s ease;z-index:9;white-space:nowrap}
@@ -59,6 +72,7 @@
   <div class="hud">
     <span class="pill">得分 <b id="score">0</b></span>
     <span class="pill">最高 <b id="best">0</b></span>
+    <button class="hbtn" id="hintBtn" type="button">提示</button>
   </div>
   <div class="wrap"><div id="board"></div></div>
 </div>
@@ -68,7 +82,7 @@
   var N=8, TYPES=6;
   var board=document.getElementById("board"), scoreEl=document.getElementById("score"),
       bestEl=document.getElementById("best"), toast=document.getElementById("toast");
-  var grid=[], cells=[], sel=-1, busy=false, score=0;
+  var grid=[], cells=[], sel=-1, busy=false, score=0, hintPair=[], hintTimer=null;
   var best=0;
   try{best=+(localStorage.getItem("m3best")||0)}catch(e){}
   bestEl.textContent=best;
@@ -93,7 +107,7 @@
     anims=anims||{};
     for(var i=0;i<N*N;i++){
       var d=cells[i], b=d.firstChild, v=grid[i];
-      d.className="cell"+(sel===i?" sel":"")+(anims.pop&&anims.pop[i]?" pop":"")+(anims.new&&anims.new[i]?" new":"")+(anims.bad&&anims.bad[i]?" bad":"");
+      d.className="cell"+(sel===i?" sel":"")+(anims.pop&&anims.pop[i]?" pop":"")+(anims.new&&anims.new[i]?" new":"")+(anims.bad&&anims.bad[i]?" bad":"")+(hintPair.indexOf(i)>=0?" hint":"");
       b.className="blob t"+v;
     }
   }
@@ -149,14 +163,20 @@
     return s;
   }
 
-  function hasMove(){
-    // 尝试所有相邻交换
+  // 找一步能消的交换（提示与死局检测共用）
+  function findMove(){
     for(var r=0;r<N;r++)for(var c=0;c<N;c++){
       var i=idx(r,c);
-      if(c+1<N){swap(i,i+1);var ok=findMatches().size>0;swap(i,i+1);if(ok)return true}
-      if(r+1<N){swap(i,i+N);var ok2=findMatches().size>0;swap(i,i+N);if(ok2)return true}
+      if(c+1<N){swap(i,i+1);var ok=findMatches().size>0;swap(i,i+1);if(ok)return [i,i+1]}
+      if(r+1<N){swap(i,i+N);var ok2=findMatches().size>0;swap(i,i+N);if(ok2)return [i,i+N]}
     }
-    return false;
+    return null;
+  }
+  function hasMove(){return !!findMove()}
+
+  function clearHint(){
+    clearTimeout(hintTimer);
+    hintPair=[];
   }
   function swap(a,b){var t=grid[a];grid[a]=grid[b];grid[b]=t}
 
@@ -168,6 +188,7 @@
   async function tap(i){
     if(busy)return;
     if(grid[i]==null)return;
+    clearHint();
     if(sel<0){sel=i;paint();return}
     if(sel===i){sel=-1;paint();return}
     var a=sel, ar=Math.floor(a/N), ac=a%N, br=Math.floor(i/N), bc=i%N;
@@ -177,7 +198,7 @@
   }
 
   async function trySwap(a,b){
-    busy=true;
+    busy=true;clearHint();
     swap(a,b);paint();
     await sleep(190);
     if(!findMatches().size){
@@ -230,6 +251,15 @@
       await sleep(300);
     }
   }
+
+  document.getElementById("hintBtn").addEventListener("click",function(){
+    if(busy)return;
+    var mv=findMove();
+    if(!mv){toastMsg("现在没有可消的，等洗牌吧");return}
+    clearHint();
+    hintPair=mv;sel=-1;paint();
+    hintTimer=setTimeout(function(){hintPair=[];paint()},2000);
+  });
 
   newBoard();paint();
 })();
