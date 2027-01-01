@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>消消乐</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;
+    -webkit-user-select:none;user-select:none;color:#4A2E24;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(120% 80% at 12% 0%,#FFE9D6 0%,rgba(255,233,214,0) 55%),
+      radial-gradient(110% 80% at 100% 0%,#FFE3EF 0%,rgba(255,227,239,0) 50%),
+      radial-gradient(100% 80% at 50% 100%,#E4F7F1 0%,rgba(228,247,241,0) 55%),#FFF7F1}
+  #app{height:100%;display:flex;flex-direction:column}
+  .hd{flex:none;display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 14px 2px;min-height:52px}
+  .hd h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.08em}
+  .hud{flex:none;display:flex;gap:10px;justify-content:center;padding:8px 12px 2px}
+  .pill{font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;background:#fff;
+    box-shadow:0 3px 0 rgba(180,140,110,.18),0 8px 18px -8px rgba(150,90,50,.25)}
+  .pill b{color:#F0509A;font-size:14.5px}
+  .wrap{flex:1;min-height:0;display:grid;place-items:center;padding:6px 10px 14px}
+  #board{position:relative;width:min(94vw,calc(100vh - 168px),540px);aspect-ratio:1;
+    border-radius:28px;padding:7px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+    gap:3px;background:rgba(255,255,255,.74);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 14px 30px -14px rgba(160,100,60,.38);touch-action:none}
+  .cell{display:grid;place-items:center;border-radius:12px;background:rgba(255,246,236,.55);position:relative}
+  .blob{width:86%;height:86%;display:block;position:relative;
+    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.45) 8% 17%,transparent 19%),
+      linear-gradient(160deg,var(--c1),var(--c2));
+    box-shadow:inset 0 -4px 0 rgba(90,40,50,.13),inset 0 3px 0 rgba(255,255,255,.5),0 5px 8px -4px rgba(120,60,80,.38);
+    transition:transform .18s cubic-bezier(.2,.9,.3,1.6)}
+  .t0{--c1:#FFB3D1;--c2:#F0509A;border-radius:50%}
+  .t1{--c1:#FFE58A;--c2:#F2A712;border-radius:32%}
+  .t2{--c1:#9FF0D6;--c2:#19B48C;border-radius:52% 48% 50% 50% / 62% 60% 40% 38%}
+  .t3{--c1:#D4BEFF;--c2:#7C4DE0;border-radius:26%;transform:rotate(45deg) scale(.8)}
+  .t4{--c1:#A9DCFF;--c2:#2F7FE0;border-radius:50% 50% 42% 42% / 58% 58% 42% 42%}
+  .t5{--c1:#FFC49B;--c2:#F2703A;clip-path:polygon(50% 2%,93% 26%,93% 74%,50% 98%,7% 74%,7% 26%)}
+  .cell.sel .blob{transform:scale(1.16);box-shadow:0 0 0 3px #fff,0 0 0 6px #FFB36B,0 6px 12px -4px rgba(240,112,58,.55)}
+  .cell.sel .t3{transform:rotate(45deg) scale(.94)}
+  .cell.pop .blob{animation:popout .24s ease forwards}
+  @keyframes popout{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(0);opacity:0}}
+  .cell.new .blob{animation:dropin .3s cubic-bezier(.2,.9,.3,1.45)}
+  @keyframes dropin{0%{transform:translateY(-170%) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+  .cell.new .t3{animation:dropin3 .3s cubic-bezier(.2,.9,.3,1.45)}
+  @keyframes dropin3{0%{transform:translateY(-170%) rotate(45deg) scale(.5);opacity:0}100%{transform:rotate(45deg) scale(.8);opacity:1}}
+  .cell.bad .blob{animation:bad .28s ease}
+  @keyframes bad{0%,100%{transform:none}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+  #toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-6px);padding:9px 18px;border-radius:999px;
+    background:#4A2E24;color:#FFF6EC;font-size:13px;font-weight:700;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:9;white-space:nowrap}
+  #toast.on{opacity:.94;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hd"><h1>消消乐</h1></div>
+  <div class="hud">
+    <span class="pill">得分 <b id="score">0</b></span>
+    <span class="pill">最高 <b id="best">0</b></span>
+  </div>
+  <div class="wrap"><div id="board"></div></div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+  var N=8, TYPES=6;
+  var board=document.getElementById("board"), scoreEl=document.getElementById("score"),
+      bestEl=document.getElementById("best"), toast=document.getElementById("toast");
+  var grid=[], cells=[], sel=-1, busy=false, score=0;
+  var best=0;
+  try{best=+(localStorage.getItem("m3best")||0)}catch(e){}
+  bestEl.textContent=best;
+
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function toastMsg(t){toast.textContent=t;toast.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("on")},1100)}
+
+  // 建格子
+  for(var i=0;i<N*N;i++){
+    var d=document.createElement("div");
+    d.className="cell";d.dataset.i=i;
+    d.innerHTML='<span class="blob"></span>';
+    board.appendChild(d);cells.push(d);
+  }
+  board.addEventListener("pointerdown",function(e){
+    var c=e.target.closest(".cell");if(!c)return;e.preventDefault();
+    tap(+c.dataset.i);
+  });
+
+  function paint(anims){
+    anims=anims||{};
+    for(var i=0;i<N*N;i++){
+      var d=cells[i], b=d.firstChild, v=grid[i];
+      d.className="cell"+(sel===i?" sel":"")+(anims.pop&&anims.pop[i]?" pop":"")+(anims.new&&anims.new[i]?" new":"")+(anims.bad&&anims.bad[i]?" bad":"");
+      b.className="blob t"+v;
+    }
+  }
+  function idx(r,c){return r*N+c}
+
+  function hasMatchAt(g,i){
+    var r=Math.floor(i/N), c=i%N, v=g[i];
+    var n=1,j;
+    for(j=c-1;j>=0&&g[idx(r,j)]===v;j--)n++;
+    for(j=c+1;j<N&&g[idx(r,j)]===v;j++)n++;
+    if(n>=3)return true;
+    n=1;
+    for(j=r-1;j>=0&&g[idx(j,c)]===v;j--)n++;
+    for(j=r+1;j<N&&g[idx(j,c)]===v;j++)n++;
+    return n>=3;
+  }
+
+  function newBoard(){
+    do{
+      grid=[];
+      for(var i=0;i<N*N;i++){
+        var opts=[],t;
+        // 避开与左二/上二成三连
+        for(t=0;t<TYPES;t++){
+          grid[i]=t;
+          if(!hasMatchAt(grid,i))opts.push(t);
+        }
+        grid[i]=opts.length?opts[rnd(opts.length)]:rnd(TYPES);
+      }
+    }while(findMatches().size || !hasMove());
+  }
+
+  function findMatches(){
+    var s=new Set(),r,c,j,v;
+    for(r=0;r<N;r++){
+      c=0;
+      while(c<N){
+        v=grid[idx(r,c)];j=c;
+        while(j<N&&grid[idx(r,j)]===v)j++;
+        if(v!=null&&j-c>=3)for(var k=c;k<j;k++)s.add(idx(r,k));
+        c=j;
+      }
+    }
+    for(c=0;c<N;c++){
+      r=0;
+      while(r<N){
+        v=grid[idx(r,c)];j=r;
+        while(j<N&&grid[idx(j,c)]===v)j++;
+        if(v!=null&&j-r>=3)for(var k=r;k<j;k++)s.add(idx(k,c));
+        r=j;
+      }
+    }
+    return s;
+  }
+
+  function hasMove(){
+    // 尝试所有相邻交换
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var i=idx(r,c);
+      if(c+1<N){swap(i,i+1);var ok=findMatches().size>0;swap(i,i+1);if(ok)return true}
+      if(r+1<N){swap(i,i+N);var ok2=findMatches().size>0;swap(i,i+N);if(ok2)return true}
+    }
+    return false;
+  }
+  function swap(a,b){var t=grid[a];grid[a]=grid[b];grid[b]=t}
+
+  function addScore(n){
+    score+=n;scoreEl.textContent=score;
+    if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem("m3best",String(best))}catch(e){}}
+  }
+
+  async function tap(i){
+    if(busy)return;
+    if(grid[i]==null)return;
+    if(sel<0){sel=i;paint();return}
+    if(sel===i){sel=-1;paint();return}
+    var a=sel, ar=Math.floor(a/N), ac=a%N, br=Math.floor(i/N), bc=i%N;
+    if(Math.abs(ar-br)+Math.abs(ac-bc)!==1){sel=i;paint();return}
+    sel=-1;
+    await trySwap(a,i);
+  }
+
+  async function trySwap(a,b){
+    busy=true;
+    swap(a,b);paint();
+    await sleep(190);
+    if(!findMatches().size){
+      swap(a,b);
+      var bad={};bad[a]=1;bad[b]=1;
+      paint({bad:bad});
+      await sleep(300);
+      paint();
+      busy=false;return;
+    }
+    await resolve();
+    busy=false;
+  }
+
+  async function resolve(){
+    var cascade=0, poppedTotal=0;
+    while(true){
+      var m=findMatches();
+      if(!m.size)break;
+      cascade++;
+      var pop={};
+      m.forEach(function(i){pop[i]=1});
+      paint({pop:pop});
+      await sleep(235);
+      poppedTotal+=m.size*(10+(cascade-1)*5);
+      addScore(m.size*(10+(cascade-1)*5));
+      m.forEach(function(i){grid[i]=null});
+      // 下落 + 补新
+      var nw={};
+      for(var c=0;c<N;c++){
+        var col=[];
+        for(var r=N-1;r>=0;r--){var v=grid[idx(r,c)];if(v!=null)col.push(v)}
+        for(var r2=N-1,k=0;r2>=0;r2--,k++){
+          if(k<col.length){grid[idx(r2,c)]=col[k]}
+          else{grid[idx(r2,c)]=rnd(TYPES);nw[idx(r2,c)]=1}
+        }
+      }
+      paint({new:nw});
+      await sleep(270);
+      if(cascade>=2&&cascade<=4)toastMsg("连击 ×"+cascade+"！");
+    }
+    if(cascade>=2)addScore(cascade*15);
+    if(!hasMove()){
+      await sleep(150);
+      toastMsg("没有可消的了，重新洗牌");
+      await sleep(500);
+      newBoard();
+      var all={};for(var i=0;i<N*N;i++)all[i]=1;
+      paint({new:all});
+      await sleep(300);
+    }
+  }
+
+  newBoard();paint();
+})();
+</script>
+</body>
+</html>

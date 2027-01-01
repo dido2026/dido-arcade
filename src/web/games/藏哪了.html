@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>藏哪了</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;
+    -webkit-user-select:none;user-select:none;color:#4A2E24;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(120% 80% at 15% 0%,#F1E8FF 0%,rgba(241,232,255,0) 55%),
+      radial-gradient(110% 80% at 100% 0%,#FFE8F4 0%,rgba(255,232,244,0) 50%),
+      radial-gradient(100% 80% at 50% 100%,#E4F6FF 0%,rgba(228,246,255,0) 55%),#FFF7F1}
+  #app{height:100%;display:flex;flex-direction:column}
+  .hd{flex:none;display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 14px 2px;min-height:52px}
+  .hd h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.08em}
+  .hud{flex:none;display:flex;gap:8px;justify-content:center;align-items:center;padding:8px 12px 0;flex-wrap:wrap}
+  .pill{font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;background:#fff;
+    box-shadow:0 3px 0 rgba(170,140,200,.16),0 8px 18px -8px rgba(120,80,160,.22)}
+  .pill b{color:#7C4DE0;font-size:14px}
+  .stage{flex:1;min-height:0;position:relative;margin:10px 12px 16px;border-radius:30px;
+    background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.42));
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 12px 30px -14px rgba(130,90,170,.35);overflow:hidden}
+  .stage:after{content:"";position:absolute;left:8%;right:8%;bottom:46px;height:22px;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(120,80,160,.16),rgba(120,80,160,0));pointer-events:none}
+  .star{position:absolute;bottom:42px;left:50%;width:58px;height:58px;pointer-events:none;
+    transform:translate(-50%,0) scale(.4);opacity:0;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.9,.3,1.5);z-index:1}
+  .star.on{opacity:1;transform:translate(-50%,0) scale(1)}
+  .cup{position:absolute;bottom:52px;left:50%;cursor:pointer;z-index:2;
+    transition:transform .3s cubic-bezier(.3,.9,.3,1.15);will-change:transform;
+    transform:translate(calc(-50% + var(--x,0px)),var(--y,0px))}
+  .cup svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 12px rgba(110,70,150,.25))}
+  .cup.lift{--y:-62px}
+  .cup.pickable svg{animation:bob 1.3s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .cup.wrong svg{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  #msg{text-align:center}
+  .glow{position:absolute;left:50%;bottom:48px;width:190px;height:120px;transform:translateX(-50%);
+    background:radial-gradient(closest-side,rgba(255,214,90,.55),rgba(255,214,90,0));opacity:0;transition:opacity .3s;pointer-events:none}
+  .glow.on{opacity:1}
+  @media (max-height:560px){.cup{bottom:40px}.star{bottom:32px;width:46px;height:46px}.stage:after{bottom:34px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hd"><h1>藏哪了</h1></div>
+  <div class="hud">
+    <span class="pill">第 <b id="lv">1</b> 关</span>
+    <span class="pill">连对 <b id="ok">0</b></span>
+    <span class="pill" id="msg">看好星星藏在哪只杯子下～</span>
+  </div>
+  <div class="stage" id="stage">
+    <div class="glow" id="glow"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var stage=document.getElementById("stage"), lvEl=document.getElementById("lv"),
+      okEl=document.getElementById("ok"), msg=document.getElementById("msg"), glow=document.getElementById("glow");
+  var COLORS=["#FF9FC7","#7EE8C4","#FFD36B","#B79BFF","#7FD8FF","#FFB07A"];
+  var cups=[];           // {el, starEl, slot, hasStar, srcEl}
+  var slots=[];          // slot -> cup index
+  var n=3, level=1, ok=0, busy=true, starCup=0;
+
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function rndInt(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+
+  function cupSVG(color){
+    return '<svg viewBox="0 0 100 108" xmlns="http://www.w3.org/2000/svg">'+
+      '<defs>'+
+      '<linearGradient id="g'+color.slice(1)+'" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#fff" stop-opacity=".92"/><stop offset=".28" stop-color="'+color+'"/>'+
+      '<stop offset="1" stop-color="'+color+'"/></linearGradient>'+
+      '<linearGradient id="s'+color.slice(1)+'" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="'+color+'" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>'+
+      '</defs>'+
+      '<ellipse cx="50" cy="99" rx="34" ry="7" fill="rgba(90,50,130,.12)"/>'+
+      '<path d="M22 30 L78 30 L69 86 Q67 96 57 96 L43 96 Q33 96 31 86 Z" fill="url(#g'+color.slice(1)+')"/>'+
+      '<path d="M31 40 Q30 66 36 84" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+      '<ellipse cx="50" cy="30" rx="28" ry="9.5" fill="#fff" fill-opacity=".95"/>'+
+      '<ellipse cx="50" cy="30" rx="22" ry="6.5" fill="url(#s'+color.slice(1)+')" opacity=".95"/>'+
+      '<circle cx="40" cy="60" r="3.2" fill="#4A2E24" fill-opacity=".62"/>'+
+      '<circle cx="60" cy="60" r="3.2" fill="#4A2E24" fill-opacity=".62"/>'+
+      '<path d="M44.5 67 q5.5 5 11 0" stroke="#4A2E24" stroke-opacity=".5" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+      '</svg>';
+  }
+  var STAR='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>'+
+    '<linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE98A"/><stop offset="1" stop-color="#FFB31F"/></linearGradient></defs>'+
+    '<path d="M50 8 L61.5 34.6 L90 38 L69 58.8 L74.5 87 L50 73 L25.5 87 L31 58.8 L10 38 L38.5 34.6 Z" fill="url(#stg)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'+
+    '<circle cx="42" cy="46" r="3" fill="#7A4A00" fill-opacity=".7"/><circle cx="58" cy="46" r="3" fill="#7A4A00" fill-opacity=".7"/>'+
+    '<path d="M44 55 q6 5 12 0" stroke="#7A4A00" stroke-opacity=".6" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+
+  function layout(){
+    var W=stage.clientWidth;
+    var cw=Math.max(52,Math.min(92,(W-20)/n*0.86));
+    var gap=Math.min(cw+16,(W-24)/n);
+    cups.forEach(function(c,i){
+      c.el.style.width=cw+"px";
+      c.starEl.style.width=(cw*0.7)+"px";
+      c.starEl.style.height=(cw*0.7)+"px";
+    });
+    slots.forEach(function(ci,slot){
+      setX(ci,(slot-(n-1)/2)*gap);
+    });
+  }
+  function setX(ci,x){
+    var c=cups[ci];
+    c.el.style.setProperty("--x",x+"px");
+    c.starEl.style.left="calc(50% + "+x+"px)";
+  }
+  window.addEventListener("resize",function(){
+    var W=stage.clientWidth;
+    var cw=Math.max(52,Math.min(92,(W-20)/n*0.86));
+    var gap=Math.min(cw+16,(W-24)/n);
+    cups.forEach(function(c){c.el.style.width=cw+"px";c.starEl.style.width=(cw*0.7)+"px";c.starEl.style.height=(cw*0.7)+"px"});
+    slots.forEach(function(ci,slot){setX(ci,(slot-(n-1)/2)*gap)});
+  });
+
+  function buildCups(){
+    cups.forEach(function(c){c.el.remove();c.starEl.remove()});
+    cups=[];slots=[];
+    for(var i=0;i<n;i++){
+      (function(i){
+        var el=document.createElement("div");
+        el.className="cup";
+        el.innerHTML=cupSVG(COLORS[i%COLORS.length]);
+        var st=document.createElement("div");
+        st.className="star";
+        st.innerHTML=STAR;
+        stage.appendChild(st);
+        stage.appendChild(el);
+        var c={el:el,starEl:st};
+        el.addEventListener("pointerdown",function(e){e.preventDefault();pick(i)});
+        cups.push(c);slots.push(i);
+      })(i);
+    }
+    layout();
+  }
+
+  function lift(ci,up){cups[ci].el.classList.toggle("lift",up)}
+  function setPickable(on){
+    cups.forEach(function(c){c.el.classList.toggle("pickable",on)});
+    msg.textContent = on ? "星星在哪只杯子下？点它！" : msg.textContent;
+  }
+
+  async function newRound(){
+    busy=true;
+    n=Math.min(5,3+Math.floor((level-1)/2));
+    starCup=rndInt(0,n-1);
+    glow.classList.remove("on");
+    msg.textContent="看好啦，星星在这只杯子下";
+    buildCups();
+    await sleep(260);
+    cups[starCup].starEl.classList.add("on");
+    lift(starCup,true);
+    await sleep(Math.max(820,1500-level*90));
+    lift(starCup,false);
+    await sleep(360);
+    cups[starCup].starEl.classList.remove("on");
+    msg.textContent="盯紧它，要开始换位置啦";
+    await sleep(300);
+    var swaps=Math.min(9,2+level);
+    var dur=Math.max(270,470-level*28);
+    for(var k=0;k<swaps;k++){
+      var a=rndInt(0,n-1), b=rndInt(0,n-2);
+      if(b>=a)b++;
+      // 交换 a,b 两个槽位里的杯子
+      var ca=slots[a], cb=slots[b];
+      slots[a]=cb; slots[b]=ca;
+      var gap=Math.min(Math.max(52,Math.min(92,(stage.clientWidth-20)/n*0.86))+16,(stage.clientWidth-24)/n);
+      setX(ca,(b-(n-1)/2)*gap);
+      setX(cb,(a-(n-1)/2)*gap);
+      await sleep(dur);
+    }
+    busy=false;
+    setPickable(true);
+  }
+
+  async function pick(ci){
+    if(busy)return;
+    busy=true;
+    setPickable(false);
+    var slot=slots.indexOf(ci);
+    lift(ci,true);
+    var hit=(ci===starCup);
+    if(hit){
+      ok++; okEl.textContent=ok;
+      cups[starCup].starEl.classList.add("on");
+      glow.classList.add("on");
+      msg.textContent="找到啦！星星在这 ✨";
+      await sleep(1250);
+      level++; lvEl.textContent=level;
+      newRound();
+    }else{
+      cups[ci].el.classList.add("wrong");
+      msg.textContent="这里没有…看看别处";
+      await sleep(480);
+      cups[ci].el.classList.remove("wrong");
+      lift(ci,false);
+      await sleep(200);
+      lift(starCup,true);
+      cups[starCup].starEl.classList.add("on");
+      msg.textContent="星星在这里，再来一次！";
+      await sleep(1350);
+      cups[starCup].starEl.classList.remove("on");
+      lift(starCup,false);
+      await sleep(300);
+      newRound();
+    }
+  }
+
+  newRound();
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
-  "versionCode": 22,
-  "versionName": "3.1",
-  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v3.1.apk",
-  "notes": "魔方工坊顶部标题移到居中，不再被左上角「大厅」按钮遮挡；其余 11 款游戏复查无遮挡。",
+  "versionCode": 23,
+  "versionName": "4.0",
+  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v4.0.apk",
+  "notes": "新增 8 款小游戏：数字一笔画、藏哪了、消消乐、五子棋、贪吃蛇、找不同、泡泡龙、倒水（果冻配色，共 20 款）。",
   "publishedAt": "2027-01-01"
 }

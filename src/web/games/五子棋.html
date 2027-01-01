@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>五子棋</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;
+    -webkit-user-select:none;user-select:none;color:#4A2E24;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(120% 80% at 12% 0%,#E3F2FF 0%,rgba(227,242,255,0) 55%),
+      radial-gradient(110% 80% at 100% 0%,#FFEAF3 0%,rgba(255,234,243,0) 50%),
+      radial-gradient(100% 80% at 50% 100%,#FFF4D9 0%,rgba(255,244,217,0) 55%),#FFF7F1}
+  #app{height:100%;display:flex;flex-direction:column;align-items:center}
+  .hd{flex:none;width:100%;display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 14px 2px;min-height:52px}
+  .hd h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.08em}
+  .hud{flex:none;display:flex;gap:8px;justify-content:center;align-items:center;padding:8px 10px 0;flex-wrap:wrap}
+  .pill{font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px;background:#fff;
+    box-shadow:0 3px 0 rgba(150,130,110,.18),0 8px 18px -8px rgba(90,110,150,.28);display:inline-flex;align-items:center;gap:6px}
+  .dotc{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  .dotc.b{background:radial-gradient(circle at 35% 30%,#7A6A9A,#241C3A)}
+  .dotc.w{background:radial-gradient(circle at 35% 30%,#FFFFFF,#D9D2E8)}
+  button{font-family:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+  .btn{font-size:12.5px;font-weight:800;padding:7px 14px;border-radius:999px;color:#fff;
+    background:linear-gradient(180deg,#8FD3FF,#2F7FE0);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(20,60,140,.22),0 6px 12px -5px rgba(47,127,224,.6);
+    transition:transform .12s ease}
+  .btn:active{transform:scale(.94)}
+  .btn.alt{background:linear-gradient(180deg,#FFC08A,#F2703A);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(150,60,10,.2),0 6px 12px -5px rgba(242,112,58,.55)}
+  .wrap{flex:1;min-height:0;display:grid;place-items:center;padding:8px 10px 14px;width:100%}
+  #board{width:min(94vw,calc(100vh - 190px),560px);aspect-ratio:1;border-radius:28px;display:block;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 14px 30px -14px rgba(150,110,70,.4);touch-action:none}
+  #win{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,247,241,.72);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:8}
+  #win.on{display:grid}
+  .card{text-align:center;padding:26px 34px 24px;border-radius:30px;background:#fff;animation:pop .35s cubic-bezier(.2,.9,.3,1.3);
+    box-shadow:0 18px 40px -16px rgba(160,90,50,.45),inset 0 2px 0 rgba(255,255,255,.9)}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .card h2{margin:0 0 6px;font-size:22px}
+  .card p{margin:0 0 16px;font-size:13px;color:#9A7B6C}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hd"><h1>五子棋</h1></div>
+  <div class="hud">
+    <span class="pill" id="turnPill"><i class="dotc b" id="turnDot"></i><span id="turnTxt">你先下，执黑子</span></span>
+    <button class="btn alt" id="modeBtn" type="button">人机对局</button>
+    <button class="btn" id="resetBtn" type="button">重开</button>
+  </div>
+  <div class="wrap"><canvas id="board"></canvas></div>
+</div>
+<div id="win"><div class="card">
+  <h2 id="winTitle">你赢了！</h2>
+  <p id="winSub">五子连珠，漂亮</p>
+  <button class="btn alt" id="againBtn" type="button">再来一局</button>
+</div></div>
+<script>
+(function(){
+  var canvas=document.getElementById("board"), ctx=canvas.getContext("2d");
+  var turnTxt=document.getElementById("turnTxt"), turnDot=document.getElementById("turnDot");
+  var win=document.getElementById("win"), winTitle=document.getElementById("winTitle"), winSub=document.getElementById("winSub");
+  var N=15, EMPTY=0, BLACK=1, WHITE=2;
+  var bd=new Int8Array(N*N), last=-1, over=false, vsAI=true, aiThinking=false, winLine=null;
+  var S=0, PAD=0, STEP=0, R=0;
+
+  function idx(r,c){return r*N+c}
+  var cur=BLACK;
+  function reset(){
+    bd.fill(0);last=-1;over=false;aiThinking=false;winLine=null;cur=BLACK;
+    win.classList.remove("on");
+    turnTxt.textContent = vsAI ? "你先下，执黑子" : "黑方先行";
+    turnDot.className="dotc b";
+    draw();
+  }
+
+  function size(){
+    var w=canvas.clientWidth||300;
+    S=w;PAD=Math.round(S*0.055);STEP=(S-2*PAD)/(N-1);R=Math.round(STEP*0.44);
+    var dpr=Math.min(window.devicePixelRatio||1,3);
+    canvas.width=Math.round(S*dpr);canvas.height=Math.round(S*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+  function pos(r,c){return [PAD+c*STEP, PAD+r*STEP]}
+
+  function draw(){
+    if(!S)return;
+    // 木色果冻底
+    var g=ctx.createLinearGradient(0,0,S,S);
+    g.addColorStop(0,"#FFF3DC");g.addColorStop(.5,"#FFE9C9");g.addColorStop(1,"#FFDFC4");
+    ctx.fillStyle=g;ctx.fillRect(0,0,S,S);
+    // 高光
+    var hg=ctx.createRadialGradient(S*.2,S*.1,0,S*.2,S*.1,S*.9);
+    hg.addColorStop(0,"rgba(255,255,255,.55)");hg.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle=hg;ctx.fillRect(0,0,S,S);
+    // 网格
+    ctx.strokeStyle="rgba(150,105,70,.42)";ctx.lineWidth=Math.max(1,S/520);
+    for(var i=0;i<N;i++){
+      var p=pos(i,0), q=pos(i,N-1);
+      ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+      p=pos(0,i);q=pos(N-1,i);
+      ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+    }
+    // 星位
+    ctx.fillStyle="rgba(150,105,70,.5)";
+    [[3,3],[3,11],[11,3],[11,11],[7,7]].forEach(function(s){
+      var p=pos(s[0],s[1]);ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.6,STEP*.09),0,7);ctx.fill();
+    });
+    // 棋子
+    for(var i=0;i<N*N;i++){
+      if(!bd[i])continue;
+      var r=Math.floor(i/N),c=i%N,pp=pos(r,c);
+      stone(pp[0],pp[1],bd[i]===BLACK);
+    }
+    // 最后一手标记
+    if(last>=0&&!winLine){
+      var p2=pos(Math.floor(last/N),last%N);
+      ctx.strokeStyle="rgba(255,120,60,.9)";ctx.lineWidth=Math.max(1.5,S/300);
+      ctx.beginPath();ctx.arc(p2[0],p2[1],R*.95,0,7);ctx.stroke();
+    }
+    // 胜利连线
+    if(winLine){
+      ctx.strokeStyle="rgba(255,90,80,.85)";ctx.lineWidth=Math.max(3,S/110);ctx.lineCap="round";
+      var a=pos(winLine[0][0],winLine[0][1]), b2=pos(winLine[1][0],winLine[1][1]);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b2[0],b2[1]);ctx.stroke();
+    }
+  }
+
+  function stone(x,y,black){
+    // 阴影
+    ctx.save();
+    ctx.beginPath();ctx.ellipse(x+R*.12,y+R*.22,R*.95,R*.85,0,0,7);
+    ctx.fillStyle="rgba(90,50,30,.18)";ctx.fill();
+    // 主体
+    var g=ctx.createRadialGradient(x-R*.35,y-R*.4,R*.1,x,y,R);
+    if(black){g.addColorStop(0,"#8E7FB5");g.addColorStop(.45,"#3E2F63");g.addColorStop(1,"#1D1533")}
+    else{g.addColorStop(0,"#FFFFFF");g.addColorStop(.55,"#F4EEFB");g.addColorStop(1,"#CFC5E3")}
+    ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fillStyle=g;ctx.fill();
+    ctx.lineWidth=Math.max(1,S/600);
+    ctx.strokeStyle=black?"rgba(20,10,40,.55)":"rgba(150,130,180,.55)";
+    ctx.stroke();
+    // 果冻高光
+    ctx.beginPath();ctx.ellipse(x-R*.32,y-R*.38,R*.32,R*.2,-0.6,0,7);
+    ctx.fillStyle=black?"rgba(255,255,255,.35)":"rgba(255,255,255,.95)";ctx.fill();
+    ctx.restore();
+  }
+
+  function inb(r,c){return r>=0&&r<N&&c>=0&&c<N}
+  function checkWin(r,c,v){
+    var dirs=[[0,1],[1,0],[1,1],[1,-1]];
+    for(var d=0;d<4;d++){
+      var dr=dirs[d][0],dc=dirs[d][1],cnt=1;
+      var f=[],b=[];
+      var rr=r+dr,cc=c+dc;
+      while(inb(rr,cc)&&bd[idx(rr,cc)]===v){cnt++;f.push([rr,cc]);rr+=dr;cc+=dc}
+      rr=r-dr;cc=c-dc;
+      while(inb(rr,cc)&&bd[idx(rr,cc)]===v){cnt++;b.push([rr,cc]);rr-=dr;cc-=dc}
+      if(cnt>=5){
+        var s=b[b.length-1]||[r,c], e=f[f.length-1]||[r,c];
+        winLine=[[s[0],s[1]],[e[0],e[1]]];
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function place(r,c,v){
+    bd[idx(r,c)]=v;last=idx(r,c);draw();
+  }
+
+  function endGame(v,drawFlag){
+    over=true;
+    draw();
+    setTimeout(function(){
+      if(drawFlag){winTitle.textContent="平局";winSub.textContent="棋盘满了，势均力敌"}
+      else if(v===BLACK){winTitle.textContent= vsAI?"你赢了！":"黑方获胜！";winSub.textContent="五子连珠，漂亮"}
+      else {winTitle.textContent= vsAI?"电脑赢了":"白方获胜！";winSub.textContent="再来一局扳回来"}
+      win.classList.add("on");
+    },560);
+  }
+
+  function near(r,c){
+    for(var i=-2;i<=2;i++)for(var j=-2;j<=2;j++){
+      var rr=r+i,cc=c+j;if(inb(rr,cc)&&bd[idx(rr,cc)])return true;
+    }
+    return false;
+  }
+
+  // 单点打分：在 (r,c) 落 v 后四个方向的棋型分
+  function pointScore(r,c,v){
+    var dirs=[[0,1],[1,0],[1,1],[1,-1]], total=0;
+    for(var d=0;d<4;d++){
+      var dr=dirs[d][0],dc=dirs[d][1],cnt=1,open=0;
+      var rr=r+dr,cc=c+dc;
+      while(inb(rr,cc)&&bd[idx(rr,cc)]===v){cnt++;rr+=dr;cc+=dc}
+      if(inb(rr,cc)&&bd[idx(rr,cc)]===0)open++;
+      rr=r-dr;cc=c-dc;
+      while(inb(rr,cc)&&bd[idx(rr,cc)]===v){cnt++;rr-=dr;cc-=dc}
+      if(inb(rr,cc)&&bd[idx(rr,cc)]===0)open++;
+      if(cnt>=5)total+=1000000;
+      else if(cnt===4)total+= open===2?120000: open===1?12000:0;
+      else if(cnt===3)total+= open===2?6000: open===1?600:0;
+      else if(cnt===2)total+= open===2?300: open===1?40:0;
+      else total+= open===2?10:0;
+    }
+    return total;
+  }
+
+  function bestMove(){
+    var hasStone=false;
+    for(var i=0;i<N*N;i++)if(bd[i]){hasStone=true;break}
+    if(!hasStone)return {r:7,c:7};
+    var br=7,bc=7,best=-1;
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      if(bd[idx(r,c)])continue;
+      if(!near(r,c))continue;
+      var s1=pointScore(r,c,WHITE), s2=pointScore(r,c,BLACK);
+      // 进攻略优先，同时兼顾堵截；加一点随机避免呆板
+      var sc=s1*1.08+s2*0.96+Math.random()*8;
+      if(sc>best){best=sc;br=r;bc=c}
+    }
+    return {r:br,c:bc};
+  }
+
+  canvas.addEventListener("pointerdown",function(e){
+    if(over||aiThinking)return;
+    if(vsAI&&cur!==BLACK)return;
+    e.preventDefault();
+    var rect=canvas.getBoundingClientRect();
+    var x=e.clientX-rect.left, y=e.clientY-rect.top;
+    var c=Math.round((x-PAD)/STEP), r=Math.round((y-PAD)/STEP);
+    if(!inb(r,c))return;
+    if(bd[idx(r,c)])return;
+    var p=pos(r,c);
+    if(Math.hypot(p[0]-x,p[1]-y)>STEP*0.72)return;
+    playerPlace(r,c);
+  });
+
+  function afterMove(r,c,v){
+    if(checkWin(r,c,v)){endGame(v);return true}
+    if(isFull()){endGame(0,true);return true}
+    return false;
+  }
+
+  function playerPlace(r,c){
+    if(!vsAI){
+      place(r,c,cur);
+      if(afterMove(r,c,cur))return;
+      cur=cur===BLACK?WHITE:BLACK;
+      updateTurn();
+      return;
+    }
+    place(r,c,BLACK);
+    if(afterMove(r,c,BLACK))return;
+    aiThinking=true;cur=WHITE;updateTurn();
+    setTimeout(function(){
+      var m=bestMove();
+      place(m.r,m.c,WHITE);
+      aiThinking=false;cur=BLACK;
+      if(afterMove(m.r,m.c,WHITE))return;
+      updateTurn();
+    },320);
+  }
+
+  function updateTurn(){
+    if(over)return;
+    if(vsAI){
+      if(aiThinking){turnTxt.textContent="电脑思考中…";turnDot.className="dotc w"}
+      else{turnTxt.textContent="轮到你了";turnDot.className="dotc b"}
+    }else{
+      var black=cur===BLACK;
+      turnTxt.textContent=black?"轮到黑方":"轮到白方";
+      turnDot.className="dotc "+(black?"b":"w");
+    }
+  }
+
+  function isFull(){for(var i=0;i<N*N;i++)if(!bd[i])return false;return true}
+
+  document.getElementById("resetBtn").addEventListener("click",reset);
+  document.getElementById("againBtn").addEventListener("click",reset);
+  document.getElementById("modeBtn").addEventListener("click",function(){
+    vsAI=!vsAI;
+    this.textContent=vsAI?"人机对局":"双人对局";
+    reset();
+  });
+
+  if(window.ResizeObserver){new ResizeObserver(size).observe(canvas)}
+  window.addEventListener("resize",size);
+  size();reset();
+})();
+</script>
+</body>
+</html>

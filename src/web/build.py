@@ -21,6 +21,14 @@ GAMES = [
     ("candy",       "糖果方块.html"),
     ("superad",     "超级冒险.html"),
     ("cube",        "魔方工坊.html"),
+    ("onestroke",   "数字一笔画.html"),
+    ("hidefind",    "藏哪了.html"),
+    ("match3",      "消消乐.html"),
+    ("gomoku",      "五子棋.html"),
+    ("snake",       "贪吃蛇.html"),
+    ("spotdiff",    "找不同.html"),
+    ("bubble",      "泡泡龙.html"),
+    ("water",       "倒水.html"),
 ]
 
 SHIM = (
@@ -192,8 +200,8 @@ assert OLD_CLICK in tpl
 tpl = tpl.replace(OLD_CLICK, NEW_CLICK, 1)
 
 # ---------- 版本号（改版本只改这里和 AndroidManifest） ----------
-VER_CODE = '22'
-VER_NAME = '3.1'
+VER_CODE = '23'
+VER_NAME = '4.0'
 assert '__VER_CODE__' in tpl and '__VER_NAME__' in tpl
 tpl = tpl.replace('__VER_CODE__', VER_CODE).replace('__VER_NAME__', VER_NAME)
 

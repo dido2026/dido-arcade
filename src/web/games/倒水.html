@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>倒水</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;
+    -webkit-user-select:none;user-select:none;color:#4A2E24;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(120% 80% at 12% 0%,#E8F1FF 0%,rgba(232,241,255,0) 55%),
+      radial-gradient(110% 80% at 100% 0%,#FFF0F6 0%,rgba(255,240,246,0) 50%),
+      radial-gradient(100% 80% at 50% 100%,#E9FBF2 0%,rgba(233,251,242,0) 55%),#FFF8F4}
+  #app{height:100%;display:flex;flex-direction:column;align-items:center}
+  .hd{flex:none;width:100%;display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 14px 2px;min-height:52px}
+  .hd h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.08em}
+  .hud{flex:none;display:flex;gap:8px;justify-content:center;align-items:center;padding:8px 10px 0;flex-wrap:wrap}
+  .pill{font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px;background:#fff;
+    box-shadow:0 3px 0 rgba(130,140,180,.18),0 8px 18px -8px rgba(70,90,150,.25)}
+  .pill b{color:#4462E8;font-size:14px}
+  button{font-family:inherit;cursor:pointer;border:0}
+  .btn{font-size:12.5px;font-weight:800;padding:7px 14px;border-radius:999px;color:#fff;
+    background:linear-gradient(180deg,#9FC2FF,#4462E8);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(20,40,130,.22),0 6px 12px -5px rgba(68,98,232,.55);
+    transition:transform .12s ease}
+  .btn:active{transform:scale(.94)}
+  .btn.alt{background:linear-gradient(180deg,#FFC49B,#F2703A);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(160,60,10,.2),0 6px 12px -5px rgba(242,112,58,.5)}
+  .tubes{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    gap:26px;padding:10px 12px 16px}
+  .trow{display:flex;justify-content:center;gap:20px;width:100%}
+  .tube{position:relative;width:clamp(48px,13vw,68px);height:calc(clamp(48px,13vw,68px) * 2.55);flex:none;padding:0;
+    border:0;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.38));
+    border-radius:12px 12px 30px 30px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 -8px 12px -6px rgba(120,140,180,.25),
+      0 10px 18px -10px rgba(90,110,160,.45);
+    transition:transform .18s cubic-bezier(.2,.9,.3,1.4),box-shadow .18s ease;cursor:pointer}
+  .tube.sel{transform:translateY(-14px);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(255,170,90,.85),0 14px 22px -10px rgba(242,112,58,.5)}
+  .tube.bump{animation:bump .26s ease}
+  @keyframes bump{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-6px) scale(1.05)}}
+  .tube:after{content:"";position:absolute;left:11%;top:9%;width:12%;height:58%;border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none;z-index:2}
+  .tube:before{content:"";position:absolute;left:-5px;right:-5px;top:-5px;height:9px;border-radius:999px;
+    background:linear-gradient(180deg,#fff,rgba(255,255,255,.65));box-shadow:0 2px 4px rgba(90,110,160,.25),inset 0 -2px 0 rgba(150,170,210,.25);
+    z-index:3;pointer-events:none}
+  .liq{position:absolute;left:5px;right:5px;top:9px;bottom:5px;display:flex;flex-direction:column-reverse;
+    border-radius:8px 8px 24px 24px;overflow:hidden}
+  .ly{height:25%;flex:none;position:relative;transition:height .15s ease}
+  .ly:first-child{border-radius:8px 8px 24px 24px}
+  .ly.top:before{content:"";position:absolute;left:0;right:0;top:0;height:26%;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));border-radius:999px/60%}
+  .c0{background:linear-gradient(180deg,#FFB0CC,#F0509A)}
+  .c1{background:linear-gradient(180deg,#FFE290,#F2A712)}
+  .c2{background:linear-gradient(180deg,#8FEFD0,#19B48C)}
+  .c3{background:linear-gradient(180deg,#A9DCFF,#2E86E0)}
+  .c4{background:linear-gradient(180deg,#D9C2FF,#7C4DE0)}
+  .c5{background:linear-gradient(180deg,#FFC29B,#F2703A)}
+  #toast{position:fixed;left:50%;top:15%;transform:translate(-50%,-6px);padding:9px 18px;border-radius:999px;
+    background:#4A2E24;color:#FFF6EC;font-size:13px;font-weight:700;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:9;white-space:nowrap}
+  #toast.on{opacity:.94;transform:translate(-50%,0)}
+  #win{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,248,244,.74);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:8}
+  #win.on{display:grid}
+  .card{text-align:center;padding:26px 34px 24px;border-radius:30px;background:#fff;animation:pop .35s cubic-bezier(.2,.9,.3,1.3);
+    box-shadow:0 18px 40px -16px rgba(100,90,150,.45),inset 0 2px 0 rgba(255,255,255,.9)}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .card h2{margin:0 0 6px;font-size:22px}
+  .card p{margin:0 0 16px;font-size:13px;color:#9A7B6C}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hd"><h1>倒水</h1></div>
+  <div class="hud">
+    <span class="pill">第 <b id="lv">1</b> 关</span>
+    <span class="pill">步数 <b id="mv">0</b></span>
+    <button class="btn alt" id="undoBtn" type="button">撤销</button>
+    <button class="btn" id="resetBtn" type="button">重来</button>
+  </div>
+  <div class="tubes" id="tubes"></div>
+</div>
+<div id="toast"></div>
+<div id="win"><div class="card">
+  <h2>倒完啦！</h2>
+  <p id="winSub">颜色整整齐齐</p>
+  <button class="btn alt" id="nextBtn" type="button">下一关</button>
+</div></div>
+<script>
+(function(){
+  var CAP=4, NCOL=6;
+  var tubesEl=document.getElementById("tubes"), lvEl=document.getElementById("lv"), mvEl=document.getElementById("mv");
+  var toast=document.getElementById("toast"), win=document.getElementById("win"), winSub=document.getElementById("winSub");
+  var bottles=[], sel=-1, level=1, moves=0, history=[], busy=false, won=false;
+
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function toastMsg(t){toast.textContent=t;toast.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("on")},1200)}
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1);var t=a[i];a[i]=a[j];a[j]=t}return a}
+  function clone(bs){return bs.map(function(b){return b.slice()})}
+
+  // ---------- 求解器（验证新局可解） ----------
+  function solvedState(bs){
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i]; if(b.length>1){for(var j=1;j<b.length;j++)if(b[j]!==b[0])return false}
+    }
+    return true;
+  }
+  function stateKey(bs){
+    return bs.map(function(b){return b.join("")}).sort().join("|");
+  }
+  function solvable(bs){
+    var seen=new Set(), nodes=0;
+    function dfs(st){
+      if(++nodes>35000)return false;
+      if(solvedState(st))return true;
+      var k=stateKey(st); if(seen.has(k))return false; seen.add(k);
+      for(var a=0;a<st.length;a++){
+        var A=st[a]; if(!A.length)continue;
+        var color=A[A.length-1], cnt=1;
+        for(var i=A.length-2;i>=0&&A[i]===color;i--)cnt++;
+        for(var b=0;b<st.length;b++){
+          if(a===b)continue;
+          var B=st[b]; if(B.length>=CAP)continue;
+          if(!B.length){ if(cnt===A.length)continue; }
+          else if(B[B.length-1]!==color)continue;
+          var mv=Math.min(cnt,CAP-B.length);
+          var na=A.slice(0,A.length-mv), nb=B.concat(new Array(mv).fill(color));
+          var ns=st.slice(); ns[a]=na; ns[b]=nb;
+          if(dfs(ns))return true;
+        }
+      }
+      return false;
+    }
+    return dfs(bs);
+  }
+
+  function genLevel(){
+    var colors=Math.min(NCOL,3+Math.floor((level-1)/2));
+    for(var tries=0;tries<120;tries++){
+      var pool=[];
+      for(var c=0;c<colors;c++)for(var k=0;k<CAP;k++)pool.push(c);
+      shuffle(pool);
+      var bs=[];
+      for(var i=0;i<colors;i++)bs.push(pool.slice(i*CAP,(i+1)*CAP));
+      bs.push([],[]);
+      if(solvable(bs))return bs;
+    }
+    // 极少数情况：直接给一个简单可解局
+    var bs2=[],p2=[];
+    for(var c2=0;c2<colors;c2++)for(var k2=0;k2<CAP;k2++)p2.push(c2);
+    shuffle(p2);
+    for(var i2=0;i2<colors;i2++)bs2.push(p2.slice(i2*CAP,(i2+1)*CAP));
+    bs2.push([],[]);
+    return bs2;
+  }
+
+  function layoutRows(n){
+    if(n<=4)return [n];
+    if(n===5)return [3,2];
+    if(n===6)return [3,3];
+    if(n===7)return [4,3];
+    return [4,4];
+  }
+
+  function render(bumpIdx){
+    tubesEl.innerHTML="";
+    var rows=layoutRows(bottles.length), idx=0;
+    rows.forEach(function(cnt){
+      var row=document.createElement("div");row.className="trow";
+      for(var i=0;i<cnt;i++,idx++){
+        (function(i){
+          var btn=document.createElement("button");
+          btn.type="button";btn.className="tube"+(sel===i?" sel":"")+(bumpIdx===i?" bump":"");
+          btn.setAttribute("aria-label","瓶子 "+(i+1));
+          var liq=document.createElement("div");liq.className="liq";
+          var b=bottles[i];
+          b.forEach(function(c,ci){
+            var ly=document.createElement("div");
+            ly.className="ly c"+c+(ci===b.length-1?" top":"");
+            liq.appendChild(ly);
+          });
+          btn.appendChild(liq);
+          btn.addEventListener("pointerdown",function(e){e.preventDefault();tap(i)});
+          row.appendChild(btn);
+        })(idx);
+      }
+      tubesEl.appendChild(row);
+    });
+  }
+
+  function tap(i){
+    if(busy||won)return;
+    if(sel<0){
+      if(!bottles[i].length){toastMsg("这个瓶子是空的");return}
+      if(bottles[i].every(function(c){return c===bottles[i][0]})){toastMsg("纯色的一瓶不用倒啦");return}
+      sel=i;render();return;
+    }
+    if(sel===i){sel=-1;render();return}
+    var a=sel, A=bottles[a], B=bottles[i];
+    if(!B.length){
+      if(A.every(function(c){return c===A[0]})){toastMsg("倒进空瓶没意义哦");sel=-1;render();return}
+    }else if(B[B.length-1]!==A[A.length-1]){
+      toastMsg("颜色不同，倒不进去");sel=i;render();return;
+    }else if(B.length>=CAP){
+      toastMsg("这个瓶子满了");sel=-1;render();return;
+    }
+    doPour(a,i);
+  }
+
+  async function doPour(a,b){
+    busy=true;
+    var A=bottles[a],B=bottles[b];
+    var color=A[A.length-1],cnt=1;
+    for(var i=A.length-2;i>=0&&A[i]===color;i--)cnt++;
+    var mv=Math.min(cnt,CAP-B.length);
+    history.push({b:clone(bottles),m:moves});
+    if(history.length>80)history.shift();
+    for(var k=0;k<mv;k++){A.pop();B.push(color)}
+    moves++;mvEl.textContent=moves;
+    sel=-1;
+    render(b);
+    await sleep(220);
+    if(anyWon()){won=true;await sleep(280);winSub.textContent="第 "+level+" 关 · "+moves+" 步完成";win.classList.add("on");busy=false;return}
+    // 是否还有可行动作
+    if(!hasMove())toastMsg("好像卡住了，撤销一步试试");
+    busy=false;
+  }
+
+  function hasMove(){
+    for(var a=0;a<bottles.length;a++){
+      var A=bottles[a];if(!A.length)continue;
+      var c=A[A.length-1], pure=A.every(function(x){return x===c});
+      for(var b=0;b<bottles.length;b++){
+        if(a===b)continue;
+        var B=bottles[b];if(B.length>=CAP)continue;
+        if(!B.length){if(!pure)return true}
+        else if(B[B.length-1]===c)return true;
+      }
+    }
+    return false;
+  }
+
+  function anyWon(){
+    for(var i=0;i<bottles.length;i++){
+      var b=bottles[i];
+      if(b.length&&(b.length!==CAP||!b.every(function(c){return c===b[0]})))return false;
+    }
+    return true;
+  }
+
+  function start(){
+    won=false;sel=-1;moves=0;history=[];busy=false;
+    mvEl.textContent=0;lvEl.textContent=level;
+    win.classList.remove("on");
+    bottles=genLevel();
+    render();
+  }
+
+  document.getElementById("undoBtn").addEventListener("click",function(){
+    if(busy||!history.length){if(!history.length)toastMsg("没有可撤销的步骤");return}
+    var h=history.pop();bottles=h.b;moves=h.m;won=false;sel=-1;
+    mvEl.textContent=moves;win.classList.remove("on");render();
+  });
+  document.getElementById("resetBtn").addEventListener("click",start);
+  document.getElementById("nextBtn").addEventListener("click",function(){level++;win.classList.remove("on");start()});
+
+  start();
+})();
+</script>
+</body>
+</html>
