@@ -200,8 +200,8 @@ assert OLD_CLICK in tpl
 tpl = tpl.replace(OLD_CLICK, NEW_CLICK, 1)
 
 # ---------- 版本号（改版本只改这里和 AndroidManifest） ----------
-VER_CODE = '26'
-VER_NAME = '4.3'
+VER_CODE = '27'
+VER_NAME = '4.4'
 assert '__VER_CODE__' in tpl and '__VER_NAME__' in tpl
 tpl = tpl.replace('__VER_CODE__', VER_CODE).replace('__VER_NAME__', VER_NAME)
 

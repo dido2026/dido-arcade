@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "4.3",
-  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v4.3.apk",
-  "notes": "修复「找不同」已找到计数：原先按差异序号算长度，乱序找到时会多算甚至提前过关，现按实际找到的处数统计。",
-  "publishedAt": "2027-01-01"
+  "versionCode": 27,
+  "versionName": "4.4",
+  "url": "https://gh-proxy.com/https://raw.githubusercontent.com/dido2026/dido-arcade/main/apk/dido-arcade-v4.4.apk",
+  "notes": "修复倒水：纯色但未满的瓶子此前被误判为「不用倒」无法选中，与提示要求把纯色瓶倒进同色瓶冲突；现只拦纯色满瓶，并调整提示文案。",
+  "publishedAt": "2027-01-02"
 }

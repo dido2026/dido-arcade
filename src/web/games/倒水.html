@@ -260,12 +260,17 @@
     });
   }
 
+  function isPureFull(b){
+    return b.length===CAP&&b.every(function(c){return c===b[0]});
+  }
+
   function tap(i){
     if(busy||won)return;
     clearHint();
     if(sel<0){
       if(!bottles[i].length){toastMsg("这个瓶子是空的");return}
-      if(bottles[i].every(function(c){return c===bottles[i][0]})){toastMsg("纯色的一瓶不用倒啦");return}
+      // 只有“纯色且已满”的瓶子才不用再倒；纯色但没满的还要拿去合并
+      if(isPureFull(bottles[i])){toastMsg("纯色的一瓶不用倒啦");return}
       sel=i;render();return;
     }
     if(sel===i){sel=-1;render();return}
@@ -273,7 +278,9 @@
     if(!B.length){
       if(A.every(function(c){return c===A[0]})){toastMsg("倒进空瓶没意义哦");sel=-1;render();return}
     }else if(B[B.length-1]!==A[A.length-1]){
-      toastMsg("颜色不同，倒不进去");sel=i;render();return;
+      toastMsg("颜色不同，倒不进去");
+      if(isPureFull(B)){sel=-1;render();return}
+      sel=i;render();return;
     }else if(B.length>=CAP){
       toastMsg("这个瓶子满了");sel=-1;render();return;
     }
@@ -357,7 +364,7 @@
     if(!mv){toastMsg("颜色都归位啦");return}
     sel=-1;hintPair=mv;render();
     clearTimeout(hintTimer);hintTimer=setTimeout(function(){hintPair=null;render()},2600);
-    toastMsg("薄荷色的瓶倒进橙色的瓶");
+    toastMsg("先点薄荷色描边的瓶，再点橙色描边的瓶");
   });
   clearHint();
   document.getElementById("nextBtn").addEventListener("click",function(){level++;win.classList.remove("on");start()});
